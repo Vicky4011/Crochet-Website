@@ -68,6 +68,60 @@ async function request(path, options = {}) {
 }
 
 // --------------------------------------
+// Direct Cloudinary image uploads
+// --------------------------------------
+
+export async function uploadProductImages(files) {
+  if (!files?.length) return []
+
+  // Request secure upload credentials from our backend
+  const credentials = await request('/products/upload-signature', {
+    method: 'POST',
+  })
+
+  const uploadedImages = []
+
+  for (const file of files) {
+    const formData = new FormData()
+
+    formData.append('file', file)
+    formData.append('api_key', credentials.api_key)
+    formData.append('timestamp', String(credentials.timestamp))
+    formData.append('signature', credentials.signature)
+    formData.append('folder', credentials.folder)
+
+    let response
+
+    try {
+      response = await fetch(
+        `https://api.cloudinary.com/v1_1/${credentials.cloud_name}/image/upload`,
+        {
+          method: 'POST',
+          body: formData,
+        }
+      )
+    } catch {
+      throw new Error('Unable to connect to Cloudinary. Please try again.')
+    }
+
+    const result = await response.json().catch(() => ({}))
+
+    if (!response.ok) {
+      throw new Error(
+        result.error?.message || 'Image upload failed.'
+      )
+    }
+
+    uploadedImages.push({
+      url: result.secure_url,
+      public_id: result.public_id,
+    })
+  }
+
+  return uploadedImages
+}
+
+// --------------------------------------
 // Product formatting
 // --------------------------------------
 
@@ -144,28 +198,19 @@ async function ensureCategories() {
 // --------------------------------------
 
 async function productPayload(product, partial = false) {
-  const data = new FormData()
-
   const has = key =>
     Object.prototype.hasOwnProperty.call(product, key)
 
-  const append = (key, value) => {
-    if (value !== undefined && value !== null) {
-      data.append(key, String(value))
-    }
-  }
+  const payload = {}
 
-  // Name
   if (!partial || has('name')) {
-    append('name', product.name)
+    payload.name = product.name?.trim()
   }
 
-  // Description
   if (!partial || has('description')) {
-    append('description', product.description ?? '')
+    payload.description = product.description ?? ''
   }
 
-  // Price
   if (!partial || has('price')) {
     const price = Number(product.price)
 
@@ -173,10 +218,9 @@ async function productPayload(product, partial = false) {
       throw new Error('Enter a valid product price')
     }
 
-    append('price', Math.round(price))
+    payload.price = Math.round(price)
   }
 
-  // Category
   if (!partial || has('category_id') || has('category')) {
     await ensureCategories()
 
@@ -199,71 +243,54 @@ async function productPayload(product, partial = false) {
     }
 
     if (categoryId) {
-      append('category_id', categoryId)
+      payload.category_id = Number(categoryId)
     }
   }
 
-  // Status
   if (!partial || has('status')) {
-    append('status', product.status || 'available')
+    payload.status = product.status || 'available'
   }
 
-  // Featured
   if (!partial || has('featured')) {
-    append('featured', !!product.featured)
+    payload.featured = !!product.featured
   }
 
-  // Best seller
   if (!partial || has('best')) {
-    append('best', !!product.best)
+    payload.best = !!product.best
   }
 
-  // Specifications
   if (!partial || has('specs')) {
-    append('specs', JSON.stringify(product.specs || []))
+    payload.specs = product.specs || []
   }
 
-  // Main image selection for new products
+  // Upload images directly to Cloudinary.
+  payload.images = await uploadProductImages(
+    Array.isArray(product.newImages)
+      ? product.newImages
+      : []
+  )
+
+  // Main image selection for new products.
   if (!partial && has('primary_image_index')) {
-    append('primary_image_index', product.primary_image_index)
+    payload.primary_image_index = product.primary_image_index
   }
 
-  // Main image selection for existing products
-  if (partial && has('primary_image_id')) {
-    append('primary_image_id', product.primary_image_id)
+  // Main image selection for existing products.
+  if (partial && has('primary_image_id') && product.primary_image_id != null) {
+    payload.primary_image_id = product.primary_image_id
   }
 
-  // Main image selection from newly uploaded images
-  if (partial && has('primary_image_new_index')) {
-    append(
-      'primary_image_new_index',
-      product.primary_image_new_index
-    )
+  if (partial && has('primary_image_new_index') && product.primary_image_new_index != null) {
+    payload.primary_image_new_index = product.primary_image_new_index
   }
 
-  // New image uploads
-  if (Array.isArray(product.newImages)) {
-    product.newImages.forEach(file => {
-      if (typeof File !== 'undefined' && file instanceof File) {
-        data.append('images', file)
-      }
-    })
-  }
-
-  // Existing image removal
-  const removeIds =
+  // Existing image removal.
+  payload.remove_image_ids =
     product.remove_image_ids ||
     product.removeImageIds ||
     []
 
-  if (removeIds.length) {
-    data.append(
-      'remove_image_ids',
-      JSON.stringify(removeIds)
-    )
-  }
-
-  return data
+  return payload
 }
 
 // --------------------------------------
@@ -285,7 +312,7 @@ export async function createProduct(product) {
   return productFromApi(
     await request('/products', {
       method: 'POST',
-      body,
+      body: JSON.stringify(body),
     })
   )
 }
@@ -296,7 +323,7 @@ export async function updateProduct(id, patch) {
   return productFromApi(
     await request(`/products/${id}`, {
       method: 'PUT',
-      body,
+      body: JSON.stringify(body),
     })
   )
 }

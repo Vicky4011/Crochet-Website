@@ -1,12 +1,12 @@
 import json
+import cloudinary
+from cloudinary.utils import api_sign_request
+import time
 
 from fastapi import (
     APIRouter,
     Depends,
-    File,
-    Form,
-    HTTPException,
-    UploadFile
+    HTTPException
 )
 
 from sqlalchemy import or_, select
@@ -15,11 +15,53 @@ from sqlalchemy.orm import Session, selectinload
 from app.api.deps import require_admin
 from app.database.session import get_db
 from app.models.models import Category, Product, ProductImage
-from app.schemas.schemas import ProductOut, StatusIn
+from app.schemas.schemas import (
+    ProductOut,
+    StatusIn,
+    ProductCreateIn,
+    ProductUpdateIn
+)
 from app.services import images as imgs
 
 
 router = APIRouter(prefix="/products", tags=["products"])
+
+@router.post(
+    "/upload-signature",
+    dependencies=[Depends(require_admin)]
+)
+def create_upload_signature():
+    config = cloudinary.config()
+
+    if not all([
+        config.cloud_name,
+        config.api_key,
+        config.api_secret
+    ]):
+        raise HTTPException(
+            503,
+            "Cloudinary is not configured properly."
+        )
+
+    timestamp = int(time.time())
+
+    params = {
+        "timestamp": timestamp,
+        "folder": "crochet-store"
+    }
+
+    signature = api_sign_request(
+        params,
+        config.api_secret
+    )
+
+    return {
+        "signature": signature,
+        "timestamp": timestamp,
+        "api_key": config.api_key,
+        "cloud_name": config.cloud_name,
+        "folder": "crochet-store"
+    }
 
 _load = (
     selectinload(Product.images),
@@ -136,7 +178,7 @@ def set_primary_image(
         )
 
     for image in images:
-        image.is_primary = image.id == selected.id
+        image.is_primary = image is selected
 
 
 @router.get("", response_model=list[ProductOut])
@@ -184,169 +226,148 @@ def get_product(
     status_code=201,
     dependencies=[Depends(require_admin)]
 )
-async def create_product(
-    name: str = Form(..., min_length=1, max_length=120),
-    description: str = Form("", max_length=2000),
-    price: int = Form(..., gt=0, le=10_000_000),
-    category_id: int = Form(...),
-    status: str = Form("available", pattern="^(available|sold)$"),
-    featured: bool = Form(False),
-    best: bool = Form(False),
-    specs: str = Form("[]"),
-    primary_image_index: int | None = Form(None),
-    images: list[UploadFile] = File(default=[]),
+def create_product(
+    body: ProductCreateIn,
     db: Session = Depends(get_db)
 ):
-    check_category(db, category_id)
+    check_category(db, body.category_id)
 
-    spec_list = parse_list(specs, "specs", 8)
-
-    uploaded = await imgs.upload_all(
-        await imgs.read_and_validate(images)
-    )
-
-    if primary_image_index is not None and (
-        primary_image_index < 0 or primary_image_index >= len(uploaded)
-    ):
-        await imgs.delete_all([item["public_id"] for item in uploaded])
-        raise HTTPException(422, "Invalid main image selection")
+    if body.images and body.primary_image_index is not None:
+        if not 0 <= body.primary_image_index < len(body.images):
+            raise HTTPException(422, "Invalid main image selection")
 
     image_records = [
         ProductImage(
-            **item,
+            url=image.url,
+            public_id=image.public_id,
             is_primary=(
                 index == (
-                    primary_image_index
-                    if primary_image_index is not None
+                    body.primary_image_index
+                    if body.primary_image_index is not None
                     else 0
                 )
             )
         )
-        for index, item in enumerate(uploaded)
+        for index, image in enumerate(body.images)
     ]
 
     p = Product(
-        name=name.strip(),
-        description=description.strip(),
-        price=price,
-        category_id=category_id,
-        status=status,
-        featured=featured,
-        best=best,
-        specs=spec_list,
+        name=body.name.strip(),
+        description=body.description.strip(),
+        price=body.price,
+        category_id=body.category_id,
+        status=body.status,
+        featured=body.featured,
+        best=body.best,
+        specs=body.specs,
         images=image_records
     )
 
     try:
         db.add(p)
         db.commit()
-
     except Exception:
         db.rollback()
-        await imgs.delete_all([item["public_id"] for item in uploaded])
         raise HTTPException(500, "Couldn't save the product")
 
     return serialize(get_or_404(db, p.id))
-
 
 @router.put(
     "/{pid}",
     response_model=ProductOut,
     dependencies=[Depends(require_admin)]
 )
-async def update_product(
+def update_product(
     pid: int,
-    name: str | None = Form(None, min_length=1, max_length=120),
-    description: str | None = Form(None, max_length=2000),
-    price: int | None = Form(None, gt=0, le=10_000_000),
-    category_id: int | None = Form(None),
-    status: str | None = Form(None, pattern="^(available|sold)$"),
-    featured: bool | None = Form(None),
-    best: bool | None = Form(None),
-    specs: str | None = Form(None),
-    remove_image_ids: str | None = Form(None),
-    primary_image_id: int | None = Form(None),
-    primary_image_new_index: int | None = Form(None),
-    images: list[UploadFile] = File(default=[]),
+    body: ProductUpdateIn,
     db: Session = Depends(get_db)
 ):
     p = get_or_404(db, pid)
 
-    if category_id is not None:
-        check_category(db, category_id)
-        p.category_id = category_id
+    if body.category_id is not None:
+        check_category(db, body.category_id)
+        p.category_id = body.category_id
 
-    for key, value in (
-        ("name", name.strip() if name is not None else None),
-        ("description", description.strip() if description is not None else None),
-        ("price", price),
-        ("status", status),
-        ("featured", featured),
-        ("best", best)
+    for key in (
+        "name",
+        "description",
+        "price",
+        "status",
+        "featured",
+        "best",
+        "specs"
     ):
-        if value is not None:
-            setattr(p, key, value)
+        if key in body.model_fields_set:
+            value = getattr(body, key)
+            if value is not None:
+                if key in ("name", "description"):
+                    value = value.strip()
+                setattr(p, key, value)
 
-    if specs is not None:
-        p.specs = parse_list(specs, "specs", 8)
-
-    drop = set(
-        parse_list(remove_image_ids, "remove_image_ids", 20, int)
-    )
-
+    drop = set(body.remove_image_ids)
     gone = [image for image in p.images if image.id in drop]
+    gone_public_ids = [image.public_id for image in gone]
 
-    uploaded = await imgs.upload_all(
-        await imgs.read_and_validate(images)
+    new_images = (
+        body.images
+        if "images" in body.model_fields_set
+        else []
     )
 
-    remaining_count = len(p.images) - len(gone) + len(uploaded)
+    remaining_count = len(p.images) - len(gone) + len(new_images)
 
     if remaining_count > 8:
-        await imgs.delete_all([item["public_id"] for item in uploaded])
         raise HTTPException(422, "A product can have up to 8 images")
 
     for image in gone:
         p.images.remove(image)
 
     new_records = [
-        ProductImage(**item, is_primary=False)
-        for item in uploaded
+        ProductImage(
+            url=image.url,
+            public_id=image.public_id,
+            is_primary=False
+        )
+        for image in new_images
     ]
 
     p.images.extend(new_records)
 
-    if primary_image_new_index is not None:
-        if (
-            primary_image_new_index < 0
-            or primary_image_new_index >= len(new_records)
-        ):
-            await imgs.delete_all([item["public_id"] for item in uploaded])
+    if body.primary_image_new_index is not None:
+        if not 0 <= body.primary_image_new_index < len(new_records):
             raise HTTPException(422, "Invalid new main image selection")
 
-        selected = new_records[primary_image_new_index]
+        selected = new_records[body.primary_image_new_index]
 
         for image in p.images:
-            image.is_primary = image.id == selected.id
+            image.is_primary = image is selected
 
-    else:
+    elif body.primary_image_id is not None:
         set_primary_image(
             p.images,
-            image_id=primary_image_id
+            image_id=body.primary_image_id
         )
+
+    else:
+        set_primary_image(p.images)
 
     try:
         db.commit()
-
     except Exception:
         db.rollback()
-        await imgs.delete_all([item["public_id"] for item in uploaded])
         raise HTTPException(500, "Couldn't update the product")
 
-    await imgs.delete_all([image.public_id for image in gone])
+    db.expire_all()
+
+    # Delete removed images from Cloudinary after the database commit.
+    try:
+        import asyncio
+        if gone_public_ids:
+            asyncio.run(imgs.delete_all(gone_public_ids))
+    except Exception:
+        pass
 
     return serialize(get_or_404(db, pid))
-
 
 @router.patch(
     "/{pid}/status",

@@ -99,3 +99,35 @@ class SettingsOut(SettingsIn):
         default=None,
         alias="aboutImageUrl"
     )
+
+class CloudinaryImageIn(BaseModel):
+    url: str = Field(min_length=1, max_length=2048)
+    public_id: str = Field(min_length=1, max_length=255)
+
+
+class ProductCreateIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    description: str = Field(default="", max_length=2000)
+    price: int = Field(gt=0, le=10_000_000)
+    category_id: int
+    status: Literal["available", "sold"] = "available"
+    featured: bool = False
+    best: bool = False
+    specs: list[str] = Field(default_factory=list, max_length=8)
+    images: list[CloudinaryImageIn] = Field(default_factory=list, max_length=8)
+    primary_image_index: int | None = None
+
+
+class ProductUpdateIn(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    description: str | None = Field(default=None, max_length=2000)
+    price: int | None = Field(default=None, gt=0, le=10_000_000)
+    category_id: int | None = None
+    status: Literal["available", "sold"] | None = None
+    featured: bool | None = None
+    best: bool | None = None
+    specs: list[str] | None = Field(default=None, max_length=8)
+    images: list[CloudinaryImageIn] = Field(default_factory=list, max_length=8)
+    remove_image_ids: list[int] = Field(default_factory=list, max_length=20)
+    primary_image_id: int | None = None
+    primary_image_new_index: int | None = None
