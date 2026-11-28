@@ -71,19 +71,59 @@ async function request(path, options = {}) {
 // Direct Cloudinary image uploads
 // --------------------------------------
 
-export async function uploadProductImages(files) {
-  if (!files?.length) return []
+const UPLOAD_MAX_EDGE = 1600      // px, longest side
+const UPLOAD_QUALITY = 0.82      // JPEG quality
+const UPLOAD_SKIP_BELOW = 400 * 1024
+const UPLOAD_RETRIES = 3
+const UPLOAD_CONCURRENCY = 2
 
-  // Request secure upload credentials from our backend
-  const credentials = await request('/products/upload-signature', {
-    method: 'POST',
-  })
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-  const uploadedImages = []
+// Phone photos are often 3-5 MB. Shrinking them first makes uploads
+// much faster and far more reliable on mobile networks.
+async function compressImage(file) {
+  if (file.size < UPLOAD_SKIP_BELOW) return file
 
-  for (const file of files) {
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(
+      1,
+      UPLOAD_MAX_EDGE / Math.max(bitmap.width, bitmap.height)
+    )
+    const width = Math.round(bitmap.width * scale)
+    const height = Math.round(bitmap.height * scale)
+
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#fff' // avoids black background on transparent PNGs
+    ctx.fillRect(0, 0, width, height)
+    ctx.drawImage(bitmap, 0, 0, width, height)
+    bitmap.close?.()
+
+    const blob = await new Promise(resolve =>
+      canvas.toBlob(resolve, 'image/jpeg', UPLOAD_QUALITY)
+    )
+
+    if (!blob || blob.size >= file.size) return file
+
+    return new File(
+      [blob],
+      `${file.name.replace(/\.[^.]+$/, '')}.jpg`,
+      { type: 'image/jpeg' }
+    )
+  } catch {
+    return file // fall back to the original file
+  }
+}
+
+async function uploadOneImage(file, credentials) {
+  const url = `https://api.cloudinary.com/v1_1/${credentials.cloud_name}/image/upload`
+
+  for (let attempt = 1; attempt <= UPLOAD_RETRIES; attempt++) {
     const formData = new FormData()
-
     formData.append('file', file)
     formData.append('api_key', credentials.api_key)
     formData.append('timestamp', String(credentials.timestamp))
@@ -93,32 +133,65 @@ export async function uploadProductImages(files) {
     let response
 
     try {
-      response = await fetch(
-        `https://api.cloudinary.com/v1_1/${credentials.cloud_name}/image/upload`,
-        {
-          method: 'POST',
-          body: formData,
-        }
-      )
+      response = await fetch(url, { method: 'POST', body: formData })
     } catch {
-      throw new Error('Unable to connect to Cloudinary. Please try again.')
+      if (attempt < UPLOAD_RETRIES) {
+        await sleep(800 * attempt)
+        continue
+      }
+
+      throw new Error(
+        navigator.onLine === false
+          ? 'You appear to be offline. Check your connection and try again.'
+          : 'Unable to connect to Cloudinary. Please try again.'
+      )
     }
 
     const result = await response.json().catch(() => ({}))
 
-    if (!response.ok) {
-      throw new Error(
-        result.error?.message || 'Image upload failed.'
-      )
+    if (response.ok) {
+      return { url: result.secure_url, public_id: result.public_id }
     }
 
-    uploadedImages.push({
-      url: result.secure_url,
-      public_id: result.public_id,
-    })
+    // Retry temporary Cloudinary/server problems only.
+    if ((response.status >= 500 || response.status === 429) && attempt < UPLOAD_RETRIES) {
+      await sleep(800 * attempt)
+      continue
+    }
+
+    throw new Error(result.error?.message || 'Image upload failed.')
+  }
+}
+
+export async function uploadProductImages(files) {
+  if (!files?.length) return []
+
+  // Request secure upload credentials from our backend
+  const credentials = await request('/products/upload-signature', {
+    method: 'POST',
+  })
+
+  // Results keep the same order as the selected files, because the
+  // "main image" choice depends on that order.
+  const uploaded = new Array(files.length)
+  let next = 0
+
+  async function worker() {
+    while (next < files.length) {
+      const index = next++
+      const prepared = await compressImage(files[index])
+      uploaded[index] = await uploadOneImage(prepared, credentials)
+    }
   }
 
-  return uploadedImages
+  await Promise.all(
+    Array.from(
+      { length: Math.min(UPLOAD_CONCURRENCY, files.length) },
+      worker
+    )
+  )
+
+  return uploaded
 }
 
 // --------------------------------------
