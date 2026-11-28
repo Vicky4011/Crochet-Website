@@ -9,12 +9,12 @@ export default function ProductCard({ p }) {
   const sold = p.status === 'sold'
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-card transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-coffee/20">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-[#fffdfa] shadow-[0_5px_20px_rgba(73,55,43,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-lg">
 
       {/* Product Image */}
       <Link
         to={`/product/${p.id}`}
-        className="relative block aspect-square overflow-hidden"
+        className="relative block aspect-square overflow-hidden rounded-t-2xl"
         aria-label={`View ${p.name}`}
       >
         <Art
@@ -27,60 +27,52 @@ export default function ProductCard({ p }) {
         />
 
         {sold ? (
-          <span className="absolute left-2 top-2 rounded-full bg-ink px-3 py-0.5 text-xs font-semibold text-white sm:left-3 sm:top-3">
+          <span className="absolute left-3 top-3 rounded-full bg-[#40352f] px-3 py-1 text-[10px] font-semibold tracking-wider text-white">
             SOLD
           </span>
-        ) : (
-          p.best && (
-            <span className="absolute right-2 top-2 rounded-full bg-sage px-3 py-0.5 text-xs font-semibold text-white sm:right-3 sm:top-3">
-              Best seller
-            </span>
-          )
-        )}
+        ) : p.best ? (
+          <span className="absolute left-3 top-3 rounded-full bg-[#fffdfa] px-3 py-1 text-[10px] font-semibold tracking-wider text-[#806e60]">
+            BESTSELLER
+          </span>
+        ) : null}
       </Link>
 
       {/* Product Details */}
-      <div className="flex min-h-[205px] flex-1 flex-col items-center gap-1 p-3 text-center sm:p-4">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
 
         {/* Product Name */}
-        <h3 className="flex min-h-[3.2rem] w-full items-center justify-center text-base sm:text-lg">
+        <h3 className="flex min-h-[44px] items-center font-serif text-[16px] leading-snug text-[#40352f] sm:text-lg">
           <Link
             to={`/product/${p.id}`}
-            className="line-clamp-2"
+            className="line-clamp-2 transition-colors hover:text-[#71836e]"
           >
             {p.name}
           </Link>
         </h3>
 
-        {/* Product Description */}
-        <p className="hidden h-10 max-w-[30ch] overflow-hidden text-sm text-ink/60 sm:block">
-          {p.description}
+        {/* Price */}
+        <p className="mt-1 text-sm font-bold text-[#5d493b]">
+          {inr(p.price)}
         </p>
 
-        {/* Price and Availability */}
-        <div className="flex min-h-[4rem] flex-col items-center justify-center">
-          <p className="font-semibold text-coffee">
-            {inr(p.price)}
-          </p>
+        {/* Availability */}
+        <p
+          className={`mt-1 text-[10px] font-medium ${
+            sold ? 'text-[#a6544a]' : 'text-[#789078]'
+          }`}
+        >
+          {sold ? 'Sold – can be remade' : 'Available'}
+        </p>
 
-          <span
-            className={`block min-h-[1.5rem] text-xs font-medium ${
-              sold ? 'text-[#a6544a]' : 'text-sage'
-            }`}
-          >
-            {sold ? 'Sold – can be remade' : 'Available'}
-          </span>
-        </div>
-
-        {/* WhatsApp Enquiry Button */}
+        {/* WhatsApp Button */}
         <a
           href={waLink(p, settings.whatsapp)}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-wa btn-sm mt-auto flex w-full max-w-[190px] items-center justify-center gap-2 px-3 py-2 text-xs"
+          className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#71836e] px-3 py-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#5d705a] sm:text-xs"
         >
           <MessageCircle size={15} />
-          <span>Enquire on WhatsApp</span>
+          Enquire on WhatsApp
         </a>
 
       </div>
