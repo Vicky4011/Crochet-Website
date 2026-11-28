@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {Link,useParams} from 'react-router-dom'
-import {MessageCircle} from 'lucide-react'
+import {MessageCircle,ChevronLeft,ChevronRight} from 'lucide-react'
 import Art from '../components/Art'
 import ProductCard from '../components/ProductCard'
 import {Heading,Loading} from '../components/ui'
@@ -13,8 +13,12 @@ useTitle(p?`${p.name} | ${settings.businessName}`:'Product',p?.description)
 if(loading)return <Loading/>
 if(!p)return <div className="wrap py-24 text-center"><h1 className="text-3xl">We couldn’t find that product</h1><Link to="/shop" className="btn btn-pri mt-6">Back to shop</Link></div>
 const sold=p.status==='sold',rel=[...products.filter(x=>x.id!==p.id&&x.category===p.category),...products.filter(x=>x.id!==p.id&&x.category!==p.category)].slice(0,4)
+const n=p.images?.length?Math.min(p.images.length,4):4,go=d=>setI((i+d+n)%n)
 return <div className="wrap py-6 sm:py-10"><p className="mb-5 text-sm text-ink/60"><Link to="/" className="text-coffee">Home</Link> / <Link to="/shop" className="text-coffee">Shop</Link> / {p.name}</p>
-<div className="grid gap-6 lg:grid-cols-2 lg:gap-12"><div><div className="relative overflow-hidden rounded-3xl"><Art {...p.art} images={p.images} imageIndex={i} bg={BG[i]||p.art.bg} k={i} label={p.name} className={`aspect-square ${sold?'saturate-50':''}`}/>{sold&&<span className="absolute left-4 top-4 rounded-full bg-ink px-4 py-1 text-sm font-semibold text-white">SOLD</span>}</div>
+<div className="grid gap-6 lg:grid-cols-2 lg:gap-12"><div><div className="relative overflow-hidden rounded-3xl"><Art {...p.art} images={p.images} imageIndex={i} bg={BG[i]||p.art.bg} k={i} label={p.name} className={`aspect-square ${sold?'saturate-50':''}`}/>{n>1&&<>
+<button onClick={()=>go(-1)} aria-label="Previous image" className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-md hover:bg-white"><ChevronLeft size={22}/></button>
+<button onClick={()=>go(1)} aria-label="Next image" className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-md hover:bg-white"><ChevronRight size={22}/></button>
+</>}{sold&&<span className="absolute left-4 top-4 rounded-full bg-ink px-4 py-1 text-sm font-semibold text-white">SOLD</span>}</div>
 <div className="mt-3 grid grid-cols-4 gap-2">{(p.images?.length?p.images:[null,null,null,null]).slice(0,4).map((_,k)=><button key={k} onClick={()=>setI(k)} aria-label={`Image ${k+1}`} className={`overflow-hidden rounded-xl border-2 ${i===k?'border-coffee':'border-transparent'}`}><Art {...p.art} images={p.images} imageIndex={k} bg={BG[k]||p.art.bg} k={k} className="aspect-square"/></button>)}</div></div>
 <div><span className="tag">{p.category}</span><h1 className="mt-3 text-3xl sm:text-4xl">{p.name}</h1>
 <p className="mt-2 flex flex-wrap items-center gap-3"><span className="font-serif text-3xl font-semibold text-coffee">{inr(p.price)}</span><span className={`rounded-full bg-beige px-3 py-0.5 text-xs font-medium ${sold?'text-[#a6544a]':'text-sage'}`}>{sold?'Sold – ask for a remake':'Available'}</span></p>
