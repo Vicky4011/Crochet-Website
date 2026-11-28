@@ -16,8 +16,10 @@ const sold=p.status==='sold',rel=[...products.filter(x=>x.id!==p.id&&x.category=
 const n=p.images?.length?Math.min(p.images.length,4):4,go=d=>setI((i+d+n)%n)
 return <div className="wrap py-6 sm:py-10"><p className="mb-5 text-sm text-ink/60"><Link to="/" className="text-coffee">Home</Link> / <Link to="/shop" className="text-coffee">Shop</Link> / {p.name}</p>
 <div className="grid gap-6 lg:grid-cols-2 lg:gap-12"><div><div className="relative overflow-hidden rounded-3xl"><Art {...p.art} images={p.images} imageIndex={i} bg={BG[i]||p.art.bg} k={i} label={p.name} className={`aspect-square ${sold?'saturate-50':''}`}/>{n>1&&<>
-<button onClick={()=>go(-1)} aria-label="Previous image" className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-md hover:bg-white"><ChevronLeft size={22}/></button>
-<button onClick={()=>go(1)} aria-label="Next image" className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-md hover:bg-white"><ChevronRight size={22}/></button>
+{n>1&&<>
+<button onClick={()=>go(-1)} aria-label="Previous image" className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/10 text-white backdrop-blur-sm hover:bg-black/30"><ChevronLeft size={22} className="drop-shadow"/></button>
+<button onClick={()=>go(1)} aria-label="Next image" className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/10 text-white backdrop-blur-sm hover:bg-black/30"><ChevronRight size={22} className="drop-shadow"/></button>
+</>}
 </>}{sold&&<span className="absolute left-4 top-4 rounded-full bg-ink px-4 py-1 text-sm font-semibold text-white">SOLD</span>}</div>
 <div className="mt-3 grid grid-cols-4 gap-2">{(p.images?.length?p.images:[null,null,null,null]).slice(0,4).map((_,k)=><button key={k} onClick={()=>setI(k)} aria-label={`Image ${k+1}`} className={`overflow-hidden rounded-xl border-2 ${i===k?'border-coffee':'border-transparent'}`}><Art {...p.art} images={p.images} imageIndex={k} bg={BG[k]||p.art.bg} k={k} className="aspect-square"/></button>)}</div></div>
 <div><span className="tag">{p.category}</span><h1 className="mt-3 text-3xl sm:text-4xl">{p.name}</h1>
