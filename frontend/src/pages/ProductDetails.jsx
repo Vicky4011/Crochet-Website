@@ -8,8 +8,10 @@ import {useStore} from '../context/StoreContext'
 import {inr,waLink} from '../utils/format'
 import useTitle from '../hooks/useTitle'
 const BG=[null,'#f3ece0','#e3e9da','#ece1d1'],LB=['Material','Size','Details','Care']
-export default function ProductDetails(){const{id}=useParams(),{products,settings,loading}=useStore(),[i,setI]=useState(0),mainRef=useRef(null),lock=useRef(false),timer=useRef(null),p=products.find(x=>String(x.id)===id)
+export default function ProductDetails(){const{id}=useParams(),{products,settings,loading}=useStore(),[i,setI]=useState(0),mainRef=useRef(null),thumbsRef=useRef(null),lock=useRef(false),timer=useRef(null),p=products.find(x=>String(x.id)===id)
 useEffect(()=>{setI(0)},[id])
+// Keep the active thumbnail visible by scrolling only the thumbnail strip (never the page).
+useEffect(()=>{const strip=thumbsRef.current,btn=strip?.children[i];if(!btn)return;const sr=strip.getBoundingClientRect(),br=btn.getBoundingClientRect();if(br.left<sr.left)strip.scrollBy({left:br.left-sr.left,behavior:'smooth'});else if(br.right>sr.right)strip.scrollBy({left:br.right-sr.right,behavior:'smooth'})},[i])
 useTitle(p?`${p.name} | ${settings.businessName}`:'Product',p?.description)
 if(loading)return <Loading/>
 if(!p)return <div className="wrap py-24 text-center"><h1 className="text-3xl">We couldn’t find that product</h1><Link to="/shop" className="btn btn-pri mt-6">Back to shop</Link></div>
@@ -22,7 +24,7 @@ return <div className="wrap py-6 sm:py-10"><p className="mb-5 text-sm text-ink/6
 <button onClick={()=>go(1)} aria-label="Next image" className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/10 text-white backdrop-blur-sm hover:bg-black/30"><ChevronRight size={22} className="drop-shadow"/></button>
 </>}
 </>}{sold&&<span className="absolute left-4 top-4 rounded-full bg-ink px-4 py-1 text-sm font-semibold text-white">SOLD</span>}</div>
-<div className="mt-3 flex snap-x gap-2 overflow-x-auto pb-2">{(p.images?.length?p.images:[null,null,null,null]).map((_,k)=><button key={k} ref={el=>{if(el&&i===k)el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}} onClick={()=>to(k)} aria-label={`Image ${k+1}`} className={`w-[calc((100%-1.5rem)/4)] shrink-0 snap-start overflow-hidden rounded-xl border-2 ${i===k?'border-coffee':'border-transparent'}`}><Art {...p.art} images={p.images} imageIndex={k} bg={BG[k]||p.art.bg} k={k} className="aspect-square"/></button>)}</div></div>
+<div ref={thumbsRef} className="mt-3 flex snap-x gap-2 overflow-x-auto pb-2">{(p.images?.length?p.images:[null,null,null,null]).map((_,k)=><button key={k} onClick={()=>to(k)} aria-label={`Image ${k+1}`} className={`w-[calc((100%-1.5rem)/4)] shrink-0 snap-start overflow-hidden rounded-xl border-2 ${i===k?'border-coffee':'border-transparent'}`}><Art {...p.art} images={p.images} imageIndex={k} bg={BG[k]||p.art.bg} k={k} className="aspect-square"/></button>)}</div></div>
 <div><span className="tag">{p.category}</span><h1 className="mt-3 text-3xl sm:text-4xl">{p.name}</h1>
 <p className="mt-2 flex flex-wrap items-center gap-3"><span className="font-serif text-3xl font-semibold text-coffee">{inr(p.price)}</span><span className={`rounded-full bg-beige px-3 py-0.5 text-xs font-medium ${sold?'text-[#a6544a]':'text-sage'}`}>{sold?'Sold – ask for a remake':'Available'}</span></p>
 <p className="mt-3 text-ink/70">{p.description} Each piece is crocheted by hand, so small variations make yours unique.</p>
