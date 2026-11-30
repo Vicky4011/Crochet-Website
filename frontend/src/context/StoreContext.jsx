@@ -3,7 +3,8 @@ import {
   useContext,
   useEffect,
   useState,
-  useCallback
+  useCallback,
+  useRef
 } from 'react'
 
 import * as api from '../services/api'
@@ -40,6 +41,8 @@ export function StoreProvider({ children }) {
   const [error, setE] = useState('')
   const [toast, setT] = useState('')
   const [admin, setA] = useState(api.session())
+  const [busy, setBusy] = useState('')
+  const busyRef = useRef(false)
 
   const load = useCallback(async () => {
     try {
@@ -98,7 +101,16 @@ export function StoreProvider({ children }) {
     setTimeout(() => setT(''), 2800)
   }
 
-  const act = (fn, msg) => async (...a) => {
+  // Runs one admin task at a time. While it runs, a full-screen
+  // loading overlay blocks the page so nothing else can be started.
+  const act = (fn, msg, busyMsg = 'Please wait...') => async (...a) => {
+    if (busyRef.current) {
+      throw new Error('Another task is still running. Please wait.')
+    }
+
+    busyRef.current = true
+    setBusy(busyMsg)
+
     try {
       const result = await fn(...a)
       await load()
@@ -109,8 +121,23 @@ export function StoreProvider({ children }) {
     } catch (e) {
       notify(e.message)
       throw e
+    } finally {
+      busyRef.current = false
+      setBusy('')
     }
   }
+
+  // Stop the page behind the overlay from scrolling.
+  useEffect(() => {
+    if (!busy) return
+
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [busy])
 
   const value = {
     products,
@@ -133,22 +160,37 @@ export function StoreProvider({ children }) {
       setA(null)
     },
 
-    addProduct: act(api.createProduct, 'Product added'),
-    updateProduct: act(api.updateProduct, 'Product updated'),
-    deleteProduct: act(api.deleteProduct, 'Product deleted'),
+    addProduct: act(api.createProduct, 'Product added', 'Saving product... uploading images can take a moment'),
+    updateProduct: act(api.updateProduct, 'Product updated', 'Updating product... uploading images can take a moment'),
+    deleteProduct: act(api.deleteProduct, 'Product deleted', 'Deleting product...'),
 
-    setStatus: act(api.setStatus),
+    setStatus: act(api.setStatus, undefined, 'Updating status...'),
 
-    saveSettings: act(api.updateSettings, 'Settings saved'),
+    saveSettings: act(api.updateSettings, 'Settings saved', 'Saving settings...'),
 
-    addCategory: act(api.addCategory, 'Category added'),
-    renameCategory: act(api.renameCategory, 'Category renamed'),
-    deleteCategory: act(api.deleteCategory, 'Category deleted')
+    addCategory: act(api.addCategory, 'Category added', 'Adding category...'),
+    renameCategory: act(api.renameCategory, 'Category renamed', 'Renaming category...'),
+    deleteCategory: act(api.deleteCategory, 'Category deleted', 'Deleting category...')
   }
 
   return (
     <Ctx.Provider value={value}>
       {children}
+
+      {busy && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          aria-busy="true"
+          className="fixed inset-0 z-[100] flex cursor-wait flex-col items-center justify-center gap-4 bg-ink/50 p-6 text-center backdrop-blur-[2px]"
+        >
+          <div className="size-12 animate-spin rounded-full border-4 border-white/30 border-t-white" />
+
+          <p className="max-w-xs rounded-2xl bg-coffee px-5 py-2.5 text-sm font-medium text-white shadow-lg">
+            {busy}
+          </p>
+        </div>
+      )}
 
       {toast && (
         <div
