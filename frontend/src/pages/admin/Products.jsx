@@ -387,7 +387,6 @@ export default function Products() {
     price: '',
     category: s.categories[0] || '',
     description: '',
-    status: 'available',
     featured: false,
     best: false,
     specs: [],
@@ -402,24 +401,6 @@ export default function Products() {
     }
 
     setForm(null)
-  }
-
-  const toggleStatus = async product => {
-    const next = product.status === 'sold'
-      ? 'available'
-      : 'sold'
-
-    try {
-      await s.setStatus(product.id, next)
-
-      s.notify(
-        next === 'sold'
-          ? 'Marked as sold'
-          : 'Marked as available'
-      )
-    } catch {
-      // StoreContext already displays the API error.
-    }
   }
 
   return (
@@ -442,7 +423,6 @@ export default function Products() {
         items={s.products}
         onEdit={product => setForm(product)}
         onDelete={setDel}
-        onToggle={toggleStatus}
       />
 
       {form && (

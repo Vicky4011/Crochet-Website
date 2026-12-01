@@ -6,7 +6,6 @@ import { inr, waLink } from '../utils/format'
 
 export default function ProductCard({ p }) {
   const { settings } = useStore()
-  const sold = p.status === 'sold'
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-[#fffdfa] shadow-[0_5px_20px_rgba(73,55,43,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-lg">
@@ -23,16 +22,10 @@ export default function ProductCard({ p }) {
           w={400}
           sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 300px"
           label={p.name}
-          className={`h-full w-full transition duration-500 group-hover:scale-105 ${
-            sold ? 'saturate-50' : ''
-          }`}
+          className="h-full w-full transition duration-500 group-hover:scale-105"
         />
 
-        {sold ? (
-          <span className="absolute left-3 top-3 rounded-full bg-[#40352f] px-3 py-1 text-[10px] font-semibold tracking-wider text-white">
-            SOLD
-          </span>
-        ) : p.best ? (
+        {p.best ? (
           <span className="absolute left-3 top-3 rounded-full bg-[#fffdfa] px-3 py-1 text-[10px] font-semibold tracking-wider text-[#806e60]">
             BESTSELLER
           </span>
@@ -57,14 +50,6 @@ export default function ProductCard({ p }) {
           {inr(p.price)}
         </p>
 
-        {/* Availability */}
-        <p
-          className={`mt-1 text-[10px] font-medium ${
-            sold ? 'text-[#a6544a]' : 'text-[#789078]'
-          }`}
-        >
-          {sold ? 'Sold – can be remade' : 'Available'}
-        </p>
 
         {/* WhatsApp Button */}
         <a

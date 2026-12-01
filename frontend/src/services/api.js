@@ -320,10 +320,6 @@ async function productPayload(product, partial = false) {
     }
   }
 
-  if (!partial || has('status')) {
-    payload.status = product.status || 'available'
-  }
-
   if (!partial || has('featured')) {
     payload.featured = !!product.featured
   }
@@ -405,15 +401,6 @@ export async function deleteProduct(id) {
   return request(`/products/${id}`, {
     method: 'DELETE',
   })
-}
-
-export async function setStatus(id, status) {
-  return productFromApi(
-    await request(`/products/${id}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    })
-  )
 }
 
 // --------------------------------------

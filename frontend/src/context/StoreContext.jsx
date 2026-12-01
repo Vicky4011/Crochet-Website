@@ -164,8 +164,6 @@ export function StoreProvider({ children }) {
     updateProduct: act(api.updateProduct, 'Product updated', 'Updating product... uploading images can take a moment'),
     deleteProduct: act(api.deleteProduct, 'Product deleted', 'Deleting product...'),
 
-    setStatus: act(api.setStatus, undefined, 'Updating status...'),
-
     saveSettings: act(api.updateSettings, 'Settings saved', 'Saving settings...'),
 
     addCategory: act(api.addCategory, 'Category added', 'Adding category...'),

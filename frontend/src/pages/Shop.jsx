@@ -20,7 +20,6 @@ export default function Shop() {
 
   const [q, setQ] = useState('')
   const [sort, setSort] = useState('new')
-  const [status, setStatus] = useState('')
 
   const category = sp.get('cat') || ''
 
@@ -40,15 +39,12 @@ export default function Shop() {
       .filter(product =>
         !category || product.category === category
       )
-      .filter(product =>
-        !status || product.status === status
-      )
       .sort((a, b) => {
         if (sort === 'low') return a.price - b.price
         if (sort === 'high') return b.price - a.price
         return b.id - a.id
       })
-  }, [products, q, category, status, sort])
+  }, [products, q, category, sort])
 
   return (
     <main className="shop-page">
@@ -129,18 +125,6 @@ export default function Shop() {
           </select>
 
 
-          <select
-            value={status}
-            onChange={e => setStatus(e.target.value)}
-            aria-label="Filter availability"
-          >
-
-            <option value="">Available & sold</option>
-            <option value="available">Available only</option>
-            <option value="sold">Sold only</option>
-
-          </select>
-
         </section>
 
 
@@ -185,7 +169,6 @@ export default function Shop() {
             <button
               onClick={() => {
                 setQ('')
-                setStatus('')
                 setSort('new')
                 setSp({})
               }}
