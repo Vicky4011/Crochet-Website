@@ -11,6 +11,7 @@ function Form({ init, categories, onSave, onClose }) {
   const [imgs, setImgs] = useState([])
   const [saving, setSaving] = useState(false)
   const [removedImageIds, setRemovedImageIds] = useState([])
+  const [missingImageIds, setMissingImageIds] = useState([])
   const [newPreviews, setNewPreviews] = useState([])
   const [primaryImage, setPrimaryImage] = useState(() => {
   const selected = init.images?.find(image => image.is_primary)
@@ -225,11 +226,22 @@ await onSave({
                 key={image.id}
                 className="relative aspect-square overflow-hidden rounded-xl bg-beige"
               >
-                <img
-                  src={image.url}
-                  alt={`Product image ${index + 1}`}
-                  className="size-full object-cover"
-                />
+                {missingImageIds.includes(image.id) ? (
+                  <div className="flex size-full items-center justify-center p-2 pb-10 text-center text-xs text-[#a6544a]">
+                    Image missing. Remove it and upload again.
+                  </div>
+                ) : (
+                  <img
+                    src={image.url}
+                    alt={`Product image ${index + 1}`}
+                    onError={() =>
+                      setMissingImageIds(ids =>
+                        ids.includes(image.id) ? ids : [...ids, image.id]
+                      )
+                    }
+                    className="size-full object-cover"
+                  />
+                )}
 
                 <button
                   type="button"

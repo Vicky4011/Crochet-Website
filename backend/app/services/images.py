@@ -4,7 +4,9 @@ from fastapi import HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
 import cloudinary
+import cloudinary.api
 import cloudinary.uploader
+from cloudinary import exceptions as cloudinary_exceptions
 
 from app.core.config import settings
 
@@ -119,6 +121,37 @@ async def upload_all(blobs: list[bytes]) -> list[dict]:
         )
 
     return done
+
+
+def verify_uploaded(images) -> None:
+    """Make sure every newly uploaded image really exists in our Cloudinary
+    account before a product is saved, so broken photos are never stored."""
+    cfg = cloudinary.config()
+    allowed_prefix = f"https://res.cloudinary.com/{cfg.cloud_name}/"
+
+    for image in images:
+        if not image.url.startswith(allowed_prefix):
+            raise HTTPException(
+                422,
+                "Invalid image address. Please upload the photo again."
+            )
+
+        try:
+            cloudinary.api.resource(image.public_id)
+
+        except cloudinary_exceptions.NotFound:
+            raise HTTPException(
+                422,
+                "A photo was not saved by Cloudinary. "
+                "Please remove it and upload it again."
+            )
+
+        except Exception:
+            # If the check itself fails (network, rate limit), do not block saving.
+            logger.exception(
+                "Could not verify Cloudinary image: %s",
+                image.public_id
+            )
 
 
 async def delete_all(public_ids: list[str]) -> None:

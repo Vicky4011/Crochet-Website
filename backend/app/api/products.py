@@ -232,6 +232,8 @@ def create_product(
 ):
     check_category(db, body.category_id)
 
+    imgs.verify_uploaded(body.images)
+
     if body.images and body.primary_image_index is not None:
         if not 0 <= body.primary_image_index < len(body.images):
             raise HTTPException(422, "Invalid main image selection")
@@ -283,6 +285,9 @@ def update_product(
     db: Session = Depends(get_db)
 ):
     p = get_or_404(db, pid)
+
+    if "images" in body.model_fields_set:
+        imgs.verify_uploaded(body.images)
 
     if body.category_id is not None:
         check_category(db, body.category_id)
