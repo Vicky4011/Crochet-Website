@@ -20,6 +20,8 @@ export default function ProductCard({ p }) {
         <Art
           {...p.art}
           images={p.images}
+          w={400}
+          sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 300px"
           label={p.name}
           className={`h-full w-full transition duration-500 group-hover:scale-105 ${
             sold ? 'saturate-50' : ''

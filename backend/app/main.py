@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from app.api import auth, categories, products, settings as settings_api
 from app.core.config import settings
 from app.database.session import Base, SessionLocal, engine
@@ -58,6 +59,7 @@ async def lifespan(_: FastAPI):
     yield
 
 app = FastAPI(title="Loop & Lane Crochet API", version="1.0.0", lifespan=lifespan)
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(CORSMiddleware, allow_origins=settings.CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"])
 
 api = APIRouter(prefix="/api")

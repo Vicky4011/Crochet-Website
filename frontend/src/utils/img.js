@@ -3,6 +3,10 @@
 // w_N = resize to N pixels wide. Non-Cloudinary URLs are returned unchanged.
 export function optimizeImage(url, width = 800) {
   if (!url || !url.includes('/image/upload/')) return url
-  if (/\/image\/upload\/[^/]*(f_auto|w_\d+)/.test(url)) return url
-  return url.replace('/image/upload/', `/image/upload/f_auto,q_auto,c_limit,w_${width}/`)
+
+  // The API already adds a 1200px version to every photo. Remove any existing
+  // transformation first, so each spot on the site gets only the size it needs.
+  const clean = url.replace(/\/image\/upload\/(?:[a-z]{1,3}_[^/]*\/)+/, '/image/upload/')
+
+  return clean.replace('/image/upload/', `/image/upload/f_auto,q_auto,c_limit,w_${width}/`)
 }
