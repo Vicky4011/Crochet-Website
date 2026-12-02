@@ -57,6 +57,7 @@ export default function Home() {
   const {
     products,
     categories,
+    categoryDetails,
     settings,
     loading,
     error,
@@ -174,49 +175,23 @@ export default function Home() {
         </div>
 
         <div className="crochet-category-grid">
-
-          {categories.map((category, index) => {
-
-            const decorations = [
-              '👜',
-              '🌷',
-              '🧸',
-              '🌼',
-              '🪴',
-              '🎀',
-              '💝'
-            ]
-
-            return (
-              <Link
-                key={category}
-                to={`/shop?cat=${encodeURIComponent(category)}`}
-                className={`crochet-category-card category-${index % 4}`}
-              >
-
-                <span className="category-decoration">
-                  {decorations[index % decorations.length]}
-                </span>
-
-                <div className="category-art">
-                  <Art
-                    t={catArt[category] || 'bag'}
-                    c="#89977b"
-                    bg="#f3e9da"
-                    label={category}
-                    className="size-full"
-                  />
-                </div>
-
-                <div className="category-title">
-                  {category}
-                  <small>Explore collection ↗</small>
-                </div>
-
-              </Link>
-            )
-          })}
-
+          {(categoryDetails || []).map((category, index) => (
+            <Link
+              key={category.id}
+              to={`/shop?cat=${encodeURIComponent(category.name)}`}
+              className="crochet-category-card"
+            >
+              <div className="category-image-wrap">
+                {category.image_url ? (
+                  <img src={category.image_url} alt={category.name} className="category-image" loading="lazy" />
+                ) : (
+                  <div className={`category-image-fallback category-fallback-${index % 4}`}><Art t={catArt[category.name] || 'bag'} c="#89977b" bg="#f3e9da" label={category.name} className="size-full" /></div>
+                )}
+              </div>
+              <span className="category-title">{category.name}</span>
+              <small className="category-count">{category.product_count} {category.product_count === 1 ? 'piece' : 'pieces'}</small>
+            </Link>
+          ))}
         </div>
 
       </section>

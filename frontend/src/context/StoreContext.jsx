@@ -29,6 +29,7 @@ export function StoreProvider({ children }) {
 
   const [products, setP] = useState(cached?.products || [])
   const [categories, setC] = useState(cached?.categories || [])
+  const [categoryDetails, setCategoryDetails] = useState(cached?.categoryDetails || [])
   const [settings, setS] = useState(
     cached?.settings || {
       businessName: 'Crochet By Balki',
@@ -46,14 +47,16 @@ export function StoreProvider({ children }) {
 
   const load = useCallback(async () => {
     try {
-      const [p, c, s] = await Promise.all([
+      const [p, c, details, s] = await Promise.all([
         api.getProducts(),
         api.getCategories(),
+        api.getCategoryRecords(),
         api.getSettings()
       ])
 
       setP(p)
       setC(c)
+      setCategoryDetails(details)
       setS(s)
 
       localStorage.setItem(
@@ -61,6 +64,7 @@ export function StoreProvider({ children }) {
         JSON.stringify({
           products: p,
           categories: c,
+          categoryDetails: details,
           settings: s
         })
       )
@@ -142,6 +146,7 @@ export function StoreProvider({ children }) {
   const value = {
     products,
     categories,
+    categoryDetails,
     settings,
     loading,
     error,
@@ -168,7 +173,9 @@ export function StoreProvider({ children }) {
 
     addCategory: act(api.addCategory, 'Category added', 'Adding category...'),
     renameCategory: act(api.renameCategory, 'Category renamed', 'Renaming category...'),
-    deleteCategory: act(api.deleteCategory, 'Category deleted', 'Deleting category...')
+    deleteCategory: act(api.deleteCategory, 'Category deleted', 'Deleting category...'),
+    uploadCategoryImage: act(api.uploadCategoryImage, 'Category image updated', 'Uploading category image...'),
+    removeCategoryImage: act(api.removeCategoryImage, 'Category image removed', 'Removing category image...')
   }
 
   return (

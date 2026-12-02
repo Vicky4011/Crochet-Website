@@ -55,6 +55,12 @@ class CategoryOut(BaseModel):
     id: int
     name: str
     product_count: int
+    image_url: str | None = None
+
+
+class CategoryImageIn(BaseModel):
+    url: str = Field(min_length=1, max_length=2048)
+    public_id: str = Field(min_length=1, max_length=255)
 
 
 class SettingsIn(BaseModel):

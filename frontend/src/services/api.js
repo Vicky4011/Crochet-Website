@@ -251,7 +251,6 @@ function settingsFromApi(settings) {
 
 export async function getCategories() {
   categoryRecords = await request('/categories')
-
   return categoryRecords.map(category => category.name)
 }
 
@@ -406,6 +405,21 @@ export async function deleteProduct(id) {
 // --------------------------------------
 // Category management
 // --------------------------------------
+
+export async function uploadCategoryImage(categoryId, file) {
+  const [uploaded] = await uploadProductImages([file])
+  const updated = await request(`/categories/${categoryId}/image`, {
+    method: 'PUT', body: JSON.stringify(uploaded),
+  })
+  categoryRecords = categoryRecords.map(item => item.id === categoryId ? updated : item)
+  return updated
+}
+
+export async function removeCategoryImage(categoryId) {
+  const updated = await request(`/categories/${categoryId}/image`, { method: 'DELETE' })
+  categoryRecords = categoryRecords.map(item => item.id === categoryId ? updated : item)
+  return updated
+}
 
 export async function addCategory(name) {
   const category = await request('/categories', {

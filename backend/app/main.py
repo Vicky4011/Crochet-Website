@@ -21,6 +21,10 @@ def migrate_image_columns():
         "site_settings": {
             "homepage_image_id": "INTEGER",
             "about_image_id": "INTEGER"
+        },
+        "categories": {
+            "image_url": "VARCHAR(500)",
+            "image_public_id": "VARCHAR(255)"
         }
     }
 

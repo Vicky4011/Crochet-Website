@@ -234,78 +234,16 @@
   font-size: 13px;
 }
 
-.crochet-category-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-}
-
-.crochet-category-card {
-  height: 210px;
-  border-radius: 16px;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: end;
-  padding: 20px;
-  transition: .3s;
-  isolation: isolate;
-}
-
-.crochet-category-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(0deg, #fffaf0e8, transparent 80%);
-  z-index: -1;
-}
-
-.crochet-category-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 15px 30px #57463b18;
-}
-
-.category-0 { background: #e8d3c9; }
-.category-1 { background: #dce4d4; }
-.category-2 { background: #e3dced; }
-.category-3 { background: #efe2c8; }
-
-.category-decoration {
-  position: absolute;
-  top: 22px;
-  right: 25px;
-  font-size: 65px;
-  opacity: .9;
-  transition: .3s;
-}
-
-.crochet-category-card:hover .category-decoration {
-  transform: rotate(12deg) scale(1.1);
-}
-
-.category-art {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  width: 80px;
-  height: 80px;
-  opacity: .8;
-}
-
-.category-title {
-  font-family: Georgia, serif;
-  font-size: 21px;
-  color: #4d403b;
-}
-
-.category-title small {
-  display: block;
-  margin-top: 6px;
-  font-family: Arial, sans-serif;
-  font-size: 9px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
+.crochet-category-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:30px 22px; }
+.crochet-category-card { display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; color:#4d403b; text-decoration:none; transition:transform .25s ease; }
+.crochet-category-card:hover { transform:translateY(-5px); }
+.category-image-wrap { width:clamp(118px,14vw,174px); aspect-ratio:1; overflow:hidden; border-radius:50%; background:#eee4d6; box-shadow:0 8px 22px #57463b16; border:5px solid #fffaf3; transition:box-shadow .25s ease, transform .25s ease; }
+.crochet-category-card:hover .category-image-wrap { box-shadow:0 13px 28px #57463b25; transform:scale(1.035); }
+.category-image,.category-image-fallback { width:100%; height:100%; object-fit:cover; }
+.category-image-fallback { padding:18px; }
+.category-fallback-0 { background:#e8d3c9; }.category-fallback-1 { background:#dce4d4; }.category-fallback-2 { background:#e3dced; }.category-fallback-3 { background:#efe2c8; }
+.category-title { font-family:Georgia,serif; font-size:19px; color:#4d403b; }
+.category-count { color:#96877e; font-size:11px; letter-spacing:.4px; }
 
 .crochet-featured {
   background: #f3eee5;
@@ -490,23 +428,9 @@
     gap: 11px;
   }
 
-  .crochet-category-card {
-    height: 155px;
-    padding: 13px;
-  }
-
-  .category-decoration {
-    font-size: 48px;
-  }
-
-  .category-title {
-    font-size: 16px;
-  }
-
-  .category-art {
-    width: 55px;
-    height: 55px;
-  }
+  .crochet-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px; }
+  .category-image-wrap { width:min(38vw,150px); }
+  .category-title { font-size:17px; }
 
   .crochet-story-inner {
     padding: 55px 7%;
