@@ -41,7 +41,7 @@ export default function Art({
       onError={() => setFailed(raw)}
       alt={label || 'Crochet product'}
       loading={eager ? 'eager' : 'lazy'}
-      decoding="sync"
+      decoding="async"
       fetchPriority={eager ? 'high' : 'auto'}
       className={`block object-cover ${className}`}
     />

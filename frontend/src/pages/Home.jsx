@@ -16,6 +16,7 @@ import ProductCard from '../components/ProductCard'
 import { Loading, ErrorBox } from '../components/ui'
 import { useStore } from '../context/StoreContext'
 import { catArt } from '../data/seed'
+import { optimizeImage } from '../utils/img'
 import useTitle from '../hooks/useTitle'
 
 const WHY = [
@@ -205,8 +206,13 @@ export default function Home() {
             <div className="crochet-hero-frame">
               {heroImage ? (
                 <img
-                  src={heroImage}
+                  src={optimizeImage(heroImage, 900)}
                   alt="Handmade crochet creation"
+                  width="900"
+                  height="900"
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                 />
               ) : (
                 <div className="crochet-placeholder">
@@ -266,7 +272,15 @@ export default function Home() {
               >
                 <div className="category-image-wrap">
                   {category.image_url ? (
-                    <img src={category.image_url} alt={category.name} className="category-image" loading="lazy" />
+                    <img
+                      src={optimizeImage(category.image_url, 320)}
+                      alt={category.name}
+                      width="320"
+                      height="320"
+                      className="category-image"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   ) : (
                     <div className={`category-image-fallback category-fallback-${index % 4}`}><Art t={catArt[category.name] || 'bag'} c="#89977b" bg="#f3e9da" label={category.name} className="size-full" /></div>
                   )}
@@ -348,8 +362,12 @@ export default function Home() {
 
             {aboutImage ? (
               <img
-                src={aboutImage}
+                src={optimizeImage(aboutImage, 700)}
                 alt="Our handmade crochet work"
+                width="700"
+                height="700"
+                loading="lazy"
+                decoding="async"
               />
             ) : (
               <div className="crochet-placeholder">

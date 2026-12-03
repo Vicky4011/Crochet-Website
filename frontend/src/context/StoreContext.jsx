@@ -47,12 +47,14 @@ export function StoreProvider({ children }) {
 
   const load = useCallback(async () => {
     try {
-      const [p, c, details, s] = await Promise.all([
+      // Fetch category records once; derive the names from the same response.
+      // This avoids sending two identical category requests on every load.
+      const [p, details, s] = await Promise.all([
         api.getProducts(),
-        api.getCategories(),
         api.getCategoryRecords(),
         api.getSettings()
       ])
+      const c = details.map(category => category.name)
 
       setP(p)
       setC(c)
