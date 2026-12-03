@@ -58,6 +58,8 @@ const TST = [
 
 export default function Home() {
   const categoryScrollRef = useRef(null)
+  const categoryAnimationRef = useRef(null)
+  const categoryTargetRef = useRef(null)
   const [categoryArrows, setCategoryArrows] = useState({ left: false, right: false })
 
   const updateCategoryArrows = () => {
@@ -67,8 +69,51 @@ export default function Home() {
     setCategoryArrows({ left: el.scrollLeft > 2, right: max - el.scrollLeft > 2 })
   }
 
+  // Animate arrow navigation with requestAnimationFrame. Updating the target
+  // instead of starting a new native smooth-scroll lets rapid repeated clicks
+  // build on the current movement without the carousel stuttering.
   const scrollCategories = direction => {
-    categoryScrollRef.current?.scrollBy({ left: direction * 320, behavior: 'smooth' })
+    const el = categoryScrollRef.current
+    if (!el) return
+
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth)
+    const currentTarget = categoryTargetRef.current ?? el.scrollLeft
+    const nextTarget = Math.max(0, Math.min(maxScroll, currentTarget + direction * 320))
+    categoryTargetRef.current = nextTarget
+
+    if (categoryAnimationRef.current) return
+
+    let start = el.scrollLeft
+    let startTime = null
+    let activeTarget = nextTarget
+    const duration = 560
+
+    const animate = timestamp => {
+      const target = categoryTargetRef.current ?? el.scrollLeft
+      // Rebase the animation at its current position when a new arrow click
+      // changes the destination, avoiding a sudden jump during fast clicks.
+      if (startTime === null || target !== activeTarget) {
+        start = el.scrollLeft
+        startTime = timestamp
+        activeTarget = target
+      }
+      const progress = Math.min(1, (timestamp - startTime) / duration)
+      const eased = 1 - Math.pow(1 - progress, 4)
+      el.scrollLeft = start + (target - start) * eased
+
+      if (progress < 1 && Math.abs(target - el.scrollLeft) > 0.5) {
+        categoryAnimationRef.current = requestAnimationFrame(animate)
+      } else if (target !== (categoryTargetRef.current ?? target)) {
+        categoryAnimationRef.current = requestAnimationFrame(animate)
+      } else {
+        el.scrollLeft = target
+        categoryAnimationRef.current = null
+        categoryTargetRef.current = null
+        updateCategoryArrows()
+      }
+    }
+
+    categoryAnimationRef.current = requestAnimationFrame(animate)
   }
 
   const {
@@ -93,7 +138,13 @@ export default function Home() {
     const observer = new ResizeObserver(updateCategoryArrows)
     observer.observe(el)
     window.addEventListener('resize', updateCategoryArrows)
-    return () => { observer.disconnect(); window.removeEventListener('resize', updateCategoryArrows) }
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', updateCategoryArrows)
+      if (categoryAnimationRef.current) cancelAnimationFrame(categoryAnimationRef.current)
+      categoryAnimationRef.current = null
+      categoryTargetRef.current = null
+    }
   }, [categoryDetails])
 
   const featured = products
