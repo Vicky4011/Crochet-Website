@@ -7,6 +7,9 @@ import { Loading, ErrorBox } from '../components/ui'
 import { useStore } from '../context/StoreContext'
 import useTitle from '../hooks/useTitle'
 
+// Ignore spaces and punctuation so names like "Spider-Man", "Spider Man" and "spiderman" match.
+const normalizeSearch = value => String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '')
+
 export default function Shop() {
   const {
     products,
@@ -31,10 +34,9 @@ export default function Shop() {
   const list = useMemo(() => {
     return products
       .filter(product =>
-        !q ||
-        `${product.name} ${product.description} ${product.category}`
-          .toLowerCase()
-          .includes(q.toLowerCase())
+        !normalizeSearch(q) ||
+        normalizeSearch(`${product.name} ${product.description} ${product.category}`)
+          .includes(normalizeSearch(q))
       )
       .filter(product =>
         !category || product.category === category

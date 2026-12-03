@@ -234,7 +234,10 @@
   font-size: 13px;
 }
 
-.crochet-category-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:30px 22px; }
+.crochet-category-carousel { position:relative; }
+.crochet-category-grid { display:flex; gap:30px 22px; overflow-x:auto; scroll-behavior:smooth; scrollbar-width:none; padding:8px 8px 18px; }
+.crochet-category-grid::-webkit-scrollbar { display:none; }
+.crochet-category-grid .crochet-category-card { flex:0 0 clamp(145px,16vw,180px); }
 .crochet-category-card { display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; color:#4d403b; text-decoration:none; transition:transform .25s ease; }
 .crochet-category-card:hover { transform:translateY(-5px); }
 .category-image-wrap { width:clamp(118px,14vw,174px); aspect-ratio:1; overflow:hidden; border-radius:50%; background:#eee4d6; box-shadow:0 8px 22px #57463b16; border:5px solid #fffaf3; transition:box-shadow .25s ease, transform .25s ease; }
@@ -384,7 +387,6 @@
     grid-template-columns: 1fr;
   }
 
-  .crochet-category-grid,
   .crochet-why-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -424,11 +426,8 @@
     padding: 55px 5%;
   }
 
-  .crochet-category-grid {
-    gap: 11px;
-  }
-
-  .crochet-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px; }
+  .crochet-category-grid { gap:17px; }
+  .crochet-category-grid .crochet-category-card { flex-basis:130px; }
   .category-image-wrap { width:min(38vw,150px); }
   .category-title { font-size:17px; }
 

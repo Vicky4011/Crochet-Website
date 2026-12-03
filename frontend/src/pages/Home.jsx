@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -5,7 +6,9 @@ import {
   Flower2,
   Gift,
   Sparkles,
-  Instagram
+  Instagram,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react'
 
 import Art from '../components/Art'
@@ -54,6 +57,20 @@ const TST = [
 ]
 
 export default function Home() {
+  const categoryScrollRef = useRef(null)
+  const [categoryArrows, setCategoryArrows] = useState({ left: false, right: false })
+
+  const updateCategoryArrows = () => {
+    const el = categoryScrollRef.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    setCategoryArrows({ left: el.scrollLeft > 2, right: max - el.scrollLeft > 2 })
+  }
+
+  const scrollCategories = direction => {
+    categoryScrollRef.current?.scrollBy({ left: direction * 320, behavior: 'smooth' })
+  }
+
   const {
     products,
     categories,
@@ -68,6 +85,16 @@ export default function Home() {
     `${settings.businessName || 'Crochet By Balki'} | Handmade with love`,
     'Discover beautiful handmade crochet bags, flowers, toys and gifts.'
   )
+
+  useEffect(() => {
+    updateCategoryArrows()
+    const el = categoryScrollRef.current
+    if (!el) return
+    const observer = new ResizeObserver(updateCategoryArrows)
+    observer.observe(el)
+    window.addEventListener('resize', updateCategoryArrows)
+    return () => { observer.disconnect(); window.removeEventListener('resize', updateCategoryArrows) }
+  }, [categoryDetails])
 
   const featured = products
     .filter(product => product.featured)
@@ -174,24 +201,42 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="crochet-category-grid">
-          {(categoryDetails || []).map((category, index) => (
-            <Link
-              key={category.id}
-              to={`/shop?cat=${encodeURIComponent(category.name)}`}
-              className="crochet-category-card"
-            >
-              <div className="category-image-wrap">
-                {category.image_url ? (
-                  <img src={category.image_url} alt={category.name} className="category-image" loading="lazy" />
-                ) : (
-                  <div className={`category-image-fallback category-fallback-${index % 4}`}><Art t={catArt[category.name] || 'bag'} c="#89977b" bg="#f3e9da" label={category.name} className="size-full" /></div>
-                )}
-              </div>
-              <span className="category-title">{category.name}</span>
-              <small className="category-count">{category.product_count} {category.product_count === 1 ? 'piece' : 'pieces'}</small>
-            </Link>
-          ))}
+        <div className="crochet-category-carousel">
+          <div
+            ref={categoryScrollRef}
+            className="crochet-category-grid"
+            onScroll={updateCategoryArrows}
+          >
+            {(categoryDetails || []).map((category, index) => (
+              <Link
+                key={category.id}
+                to={`/shop?cat=${encodeURIComponent(category.name)}`}
+                className="crochet-category-card"
+              >
+                <div className="category-image-wrap">
+                  {category.image_url ? (
+                    <img src={category.image_url} alt={category.name} className="category-image" loading="lazy" />
+                  ) : (
+                    <div className={`category-image-fallback category-fallback-${index % 4}`}><Art t={catArt[category.name] || 'bag'} c="#89977b" bg="#f3e9da" label={category.name} className="size-full" /></div>
+                  )}
+                </div>
+                <span className="category-title">{category.name}</span>
+                <small className="category-count">{category.product_count} {category.product_count === 1 ? 'piece' : 'pieces'}</small>
+              </Link>
+            ))}
+          </div>
+          {categoryArrows.left && (
+            <button onClick={() => scrollCategories(-1)} aria-label="Previous categories"
+              className="absolute left-3 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/10 text-white backdrop-blur-sm hover:bg-black/30">
+              <ChevronLeft size={22} className="drop-shadow" />
+            </button>
+          )}
+          {categoryArrows.right && (
+            <button onClick={() => scrollCategories(1)} aria-label="Next categories"
+              className="absolute right-3 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/10 text-white backdrop-blur-sm hover:bg-black/30">
+              <ChevronRight size={22} className="drop-shadow" />
+            </button>
+          )}
         </div>
 
       </section>
