@@ -1,5 +1,5 @@
 import {lazy,Suspense} from 'react'
-import {Routes,Route,Link,useLocation} from 'react-router-dom'
+import {Routes,Route,Link,useLocation,useNavigationType} from 'react-router-dom'
 import {Defs} from './components/Art'
 import SiteLayout from './layouts/SiteLayout'
 const AdminLayout=lazy(()=>import('./layouts/AdminLayout'))
@@ -12,7 +12,8 @@ const Products=lazy(()=>import('./pages/admin/Products'))
 const Categories=lazy(()=>import('./pages/admin/Categories'))
 const Settings=lazy(()=>import('./pages/admin/Settings'))
 // Fades and slides each page in when you move between pages.
-const Page=({children})=><div key={useLocation().pathname} className="page-enter">{children}</div>
+// Back/forward (POP) must switch instantly, with no fade, so no blank frame shows.
+const Page=({children})=>{const{pathname}=useLocation(),type=useNavigationType();return <div key={pathname} className={type==='POP'?undefined:'page-enter'}>{children}</div>}
 const NotFound=()=><div className="wrap py-24 text-center"><h1 className="text-4xl">Page not found</h1><p className="mt-3 text-ink/60">That page doesn’t exist.</p><Link to="/" className="btn btn-pri mt-6">Back to home</Link></div>
 export default function App(){return <><Defs/><Suspense fallback={null}><Routes>
 <Route element={<SiteLayout/>}><Route index element={<Page><Home/></Page>}/><Route path="shop" element={<Page><Shop/></Page>}/><Route path="product/:id" element={<Page><ProductDetails/></Page>}/></Route>
