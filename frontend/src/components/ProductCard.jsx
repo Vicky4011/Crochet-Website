@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MessageCircle, ChevronLeft, ChevronRight } from 'lucide-react'
+import { MessageCircle } from 'lucide-react'
 import Art from './Art'
 import { useStore } from '../context/StoreContext'
 import { inr, waLink } from '../utils/format'
@@ -16,13 +16,6 @@ export default function ProductCard({ p }) {
   const onScroll = () => {
     const el = scroller.current
     if (el) setIndex(Math.round(el.scrollLeft / el.clientWidth))
-  }
-
-  const go = (dir, e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    const el = scroller.current
-    el.scrollTo({ left: (index + dir) * el.clientWidth, behavior: 'smooth' })
   }
 
   return (
@@ -60,28 +53,6 @@ export default function ProductCard({ p }) {
           <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#fffdfa] px-3 py-1 text-[10px] font-semibold tracking-wider text-[#806e60]">
             BESTSELLER
           </span>
-        ) : null}
-
-        {many && index > 0 ? (
-          <button
-            type="button"
-            onClick={e => go(-1, e)}
-            aria-label="Previous image"
-            className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#fffdfa]/90 text-[#5d493b] opacity-0 shadow transition group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-          >
-            <ChevronLeft size={18} />
-          </button>
-        ) : null}
-
-        {many && index < slides.length - 1 ? (
-          <button
-            type="button"
-            onClick={e => go(1, e)}
-            aria-label="Next image"
-            className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#fffdfa]/90 text-[#5d493b] opacity-0 shadow transition group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-          >
-            <ChevronRight size={18} />
-          </button>
         ) : null}
 
         {many ? (
