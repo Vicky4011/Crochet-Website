@@ -39,7 +39,7 @@ The frontend uses `VITE_API_URL` (default `http://localhost:8000/api`). Do not p
 
 - Frontend: Vercel, root directory `frontend`, build `npm run build`, output `dist`. Set `VITE_API_URL` to the deployed API base URL ending in `/api`.
 - Backend: Render web service, root directory `backend`, start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Configure `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CORS_ORIGINS` and `CLOUDINARY_URL` as Render environment variables.
-- Set `CORS_ORIGINS` to the exact Vercel production origin (comma-separated if more than one).
+- Set `CORS_ORIGINS` to the exact Vercel production origin (comma-separated if more than one). The storefront origin `https://crochet-website-chi.vercel.app` is also allowed by default.
 - Use a persistent PostgreSQL database for production; do not rely on the local SQLite file on ephemeral hosting.
 
 Never commit `.env` files or real credentials. If a credential has ever been committed, rotate it even after removing it from the repository.

@@ -16,7 +16,16 @@ class Settings:
     TOKEN_MINUTES = int(os.getenv("TOKEN_MINUTES", "720"))
     ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip().lower()
     ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
-    CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
+    CORS_ORIGINS = list(dict.fromkeys(
+        [
+            origin.strip()
+            for origin in os.getenv(
+                "CORS_ORIGINS", "http://localhost:5173"
+            ).split(",")
+            if origin.strip()
+        ]
+        + ["https://crochet-website-chi.vercel.app"]
+    ))
     MAX_IMAGE_MB = 5
     MAX_IMAGES = 8
 
