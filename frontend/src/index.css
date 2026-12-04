@@ -1172,7 +1172,8 @@ img {
   list-style: none;
   margin: 0;
   padding: 8px;
-  min-width: 210px;
+  width: max-content;
+  max-width: 90vw;
   max-height: 70vh;
   overflow-y: auto;
   background: #fffdf8;
@@ -1191,13 +1192,12 @@ img {
   text-decoration: none;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: background .2s, color .2s, padding-left .2s;
+  transition: background .2s, color .2s;
 }
 
 .crochet-dropdown-menu a:hover {
   background: #f7ebe4;
   color: #c9827c;
-  padding-left: 18px;
 }
 
 /* Mobile: inline accordion, smooth height animation */
