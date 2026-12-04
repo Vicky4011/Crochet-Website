@@ -2,8 +2,6 @@ import { useState, useRef, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   MessageCircle,
-  ChevronLeft,
-  ChevronRight,
   Share2,
   X,
   Copy,
@@ -99,8 +97,6 @@ export default function ProductDetails() {
     })
   }
 
-  const go = d => to((i + d + n) % n)
-
   const onScroll = e => {
     if (lock.current) return
 
@@ -185,26 +181,6 @@ export default function ProductDetails() {
                 </div>
               ))}
             </div>
-
-            {n > 1 && (
-              <>
-                <button
-                  onClick={() => go(-1)}
-                  aria-label="Previous image"
-                  className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/10 text-white backdrop-blur-sm hover:bg-black/30"
-                >
-                  <ChevronLeft size={22} className="drop-shadow" />
-                </button>
-
-                <button
-                  onClick={() => go(1)}
-                  aria-label="Next image"
-                  className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/10 text-white backdrop-blur-sm hover:bg-black/30"
-                >
-                  <ChevronRight size={22} className="drop-shadow" />
-                </button>
-              </>
-            )}
           </div>
 
           <div
