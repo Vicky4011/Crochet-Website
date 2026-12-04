@@ -1,81 +1,130 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Heart, Menu, X, ArrowUpRight } from 'lucide-react'
+import { Heart, Menu, X, Plus } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
 
 export default function Navbar() {
-  const { settings } = useStore()
+  const { settings, categories } = useStore()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [dropOpen, setDropOpen] = useState(false)
+  const dropRef = useRef(null)
+  const timer = useRef(null)
 
   const cls = ({ isActive }) =>
     `crochet-nav-link ${isActive ? 'active' : ''}`
 
-  const closeMenu = () => setMenuOpen(false)
+  const closeAll = () => {
+    setMenuOpen(false)
+    setDropOpen(false)
+  }
+
+  // Hover opens on desktop (small delay on leave so it doesn't flicker)
+  const canHover = () =>
+    window.matchMedia('(hover: hover) and (min-width: 601px)').matches
+
+  const hoverOpen = () => {
+    if (!canHover()) return
+    clearTimeout(timer.current)
+    setDropOpen(true)
+  }
+
+  const hoverClose = () => {
+    if (!canHover()) return
+    timer.current = setTimeout(() => setDropOpen(false), 150)
+  }
+
+  // Click: toggles on touch/mobile, stays open on desktop (already opened by hover)
+  const handleClick = () => {
+    if (canHover()) setDropOpen(true)
+    else setDropOpen(o => !o)
+  }
+
+  // Close on outside click or Escape
+  useEffect(() => {
+    const onDown = e => {
+      if (dropRef.current && !dropRef.current.contains(e.target)) {
+        setDropOpen(false)
+      }
+    }
+    const onKey = e => e.key === 'Escape' && setDropOpen(false)
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+      clearTimeout(timer.current)
+    }
+  }, [])
 
   return (
     <header className="crochet-header">
 
       <div className="crochet-header-inner">
 
-        <Link
-          to="/"
-          className="crochet-brand"
-          onClick={closeMenu}
-        >
+        <Link to="/" className="crochet-brand" onClick={closeAll}>
           <span className="crochet-brand-icon">
             <Heart size={19} fill="currentColor" />
           </span>
 
           <span>
-            <strong>
-              {settings.businessName || 'Crochet By Balki'}
-            </strong>
+            <strong>{settings.businessName || 'Crochet By Balki'}</strong>
             <small>HANDMADE WITH LOVE</small>
           </span>
         </Link>
 
         <nav className={`crochet-nav ${menuOpen ? 'open' : ''}`}>
 
-          <NavLink
-            to="/"
-            end
-            className={cls}
-            onClick={closeMenu}
-          >
+          <NavLink to="/" end className={cls} onClick={closeAll}>
             Home
           </NavLink>
 
-          <NavLink
-            to="/shop"
-            className={cls}
-            onClick={closeMenu}
-          >
+          <NavLink to="/shop" end className={cls} onClick={closeAll}>
             Shop
           </NavLink>
 
-          <Link
-            to="/#story"
-            className="crochet-nav-link"
-            onClick={closeMenu}
+          <div
+            ref={dropRef}
+            className={`crochet-dropdown ${dropOpen ? 'open' : ''}`}
+            onMouseEnter={hoverOpen}
+            onMouseLeave={hoverClose}
           >
+            <button
+              type="button"
+              className="crochet-nav-link crochet-dropdown-btn"
+              aria-haspopup="true"
+              aria-expanded={dropOpen}
+              onClick={handleClick}
+            >
+              Shop by category
+              <Plus size={13} className="crochet-dropdown-icon" />
+            </button>
+
+            <div className="crochet-dropdown-wrap">
+              <ul className="crochet-dropdown-menu">
+                <li>
+                  <Link to="/shop" onClick={closeAll}>All categories</Link>
+                </li>
+
+                {categories.map(c => (
+                  <li key={c}>
+                    <Link
+                      to={`/shop?cat=${encodeURIComponent(c)}`}
+                      onClick={closeAll}
+                    >
+                      {c}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <Link to="/#story" className="crochet-nav-link" onClick={closeAll}>
             Our Story
           </Link>
 
-          <Link
-            to="/#footer"
-            className="crochet-nav-link"
-            onClick={closeMenu}
-          >
+          <Link to="/#footer" className="crochet-nav-link" onClick={closeAll}>
             Contact
-          </Link>
-
-          <Link
-            to="/shop"
-            className="crochet-nav-cta"
-            onClick={closeMenu}
-          >
-            Explore pieces
-            <ArrowUpRight size={15} />
           </Link>
 
         </nav>

@@ -1116,3 +1116,135 @@ img {
 @media print {
   img { display: none !important; }
 }
+/* =====================================
+   SHOP BY CATEGORY DROPDOWN
+===================================== */
+
+.crochet-dropdown {
+  position: relative;
+}
+
+.crochet-dropdown-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.crochet-dropdown.open .crochet-dropdown-btn {
+  color: #c9827c;
+}
+
+.crochet-dropdown-icon {
+  transition: transform .3s ease;
+}
+
+.crochet-dropdown.open .crochet-dropdown-icon {
+  transform: rotate(135deg); /* + becomes × */
+}
+
+/* Desktop: floating panel, fade + slide */
+.crochet-dropdown-wrap {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding-top: 14px; /* hover bridge, no gap */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -8px);
+  transition: opacity .25s ease, transform .25s ease, visibility .25s;
+  z-index: 60;
+}
+
+.crochet-dropdown.open .crochet-dropdown-wrap {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.crochet-dropdown-menu {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  min-width: 210px;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: #fffdf8;
+  border: 1px solid #e9ded0;
+  border-radius: 14px;
+  box-shadow: 0 18px 34px #57463b1f;
+}
+
+.crochet-dropdown-menu a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 9px;
+  color: #665954;
+  font-size: 12px;
+  letter-spacing: .8px;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background .2s, color .2s, padding-left .2s;
+}
+
+.crochet-dropdown-menu a:hover {
+  background: #f7ebe4;
+  color: #c9827c;
+  padding-left: 18px;
+}
+
+/* Mobile: inline accordion, smooth height animation */
+@media (max-width: 600px) {
+  .crochet-dropdown {
+    width: 100%;
+  }
+
+  .crochet-dropdown-btn {
+    font-size: 12px;
+  }
+
+  .crochet-dropdown-wrap {
+    position: static;
+    display: grid;
+    grid-template-rows: 0fr;
+    padding-top: 0;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition: grid-template-rows .35s ease;
+  }
+
+  .crochet-dropdown.open .crochet-dropdown-wrap {
+    grid-template-rows: 1fr;
+    transform: none;
+  }
+
+  .crochet-dropdown-menu {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 0 0 12px;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    min-width: 0;
+  }
+
+  .crochet-dropdown.open .crochet-dropdown-menu {
+    padding-top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crochet-dropdown-wrap,
+  .crochet-dropdown-icon {
+    transition: none;
+  }
+}
