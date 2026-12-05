@@ -1,14 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Search } from 'lucide-react'
 
 import ProductCard from '../components/ProductCard'
 import { Loading, ErrorBox } from '../components/ui'
 import { useStore } from '../context/StoreContext'
 import useTitle from '../hooks/useTitle'
-
-// Ignore spaces and punctuation so names like "Spider-Man", "Spider Man" and "spiderman" match.
-const normalizeSearch = value => String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '')
 
 export default function Shop() {
   const {
@@ -21,7 +17,6 @@ export default function Shop() {
 
   const [sp, setSp] = useSearchParams()
 
-  const [q, setQ] = useState('')
   const [sort, setSort] = useState('new')
 
   const category = sp.get('cat') || ''
@@ -34,11 +29,6 @@ export default function Shop() {
   const list = useMemo(() => {
     return products
       .filter(product =>
-        !normalizeSearch(q) ||
-        normalizeSearch(`${product.name} ${product.description} ${product.category}`)
-          .includes(normalizeSearch(q))
-      )
-      .filter(product =>
         !category || product.category === category
       )
       .sort((a, b) => {
@@ -46,7 +36,7 @@ export default function Shop() {
         if (sort === 'high') return b.price - a.price
         return b.id - a.id
       })
-  }, [products, q, category, sort])
+  }, [products, category, sort])
 
   return (
     <main className="shop-page">
@@ -76,19 +66,6 @@ export default function Shop() {
 
         <section className="shop-filters">
 
-          <label className="shop-search">
-
-            <Search size={18} />
-
-            <input
-              type="search"
-              placeholder="Search bags, flowers, toys..."
-              value={q}
-              onChange={e => setQ(e.target.value)}
-              aria-label="Search products"
-            />
-
-          </label>
 
 
           <select
@@ -165,12 +142,11 @@ export default function Shop() {
             <h2>No pieces found</h2>
 
             <p>
-              Try another search or choose a different category.
+              Choose a different category to explore more pieces.
             </p>
 
             <button
               onClick={() => {
-                setQ('')
                 setSort('new')
                 setSp({})
               }}

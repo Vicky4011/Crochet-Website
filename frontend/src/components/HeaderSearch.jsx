@@ -235,11 +235,6 @@ export default function HeaderSearch({ onOpen }) {
             </>
           )}
 
-          <p className="hs-hint">
-            {results.length > 0
-              ? 'Enter opens the first result · Esc to close'
-              : 'Esc to close'}
-          </p>
         </div>
       )}
     </div>
