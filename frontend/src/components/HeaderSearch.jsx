@@ -167,15 +167,6 @@ export default function HeaderSearch({ onOpen }) {
                 <X size={18} />
             </button>
           )}
-
-          <button
-            type="button"
-            className="hs-icon-btn"
-            aria-label="Close search"
-            onClick={() => close()}
-          >
-            <X size={18} />
-          </button>
         </div>
       </form>
 
