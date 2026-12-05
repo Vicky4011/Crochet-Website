@@ -5,7 +5,6 @@ import Art from './Art'
 import { useStore } from '../context/StoreContext'
 import { inr } from '../utils/format'
 
-const MAX_RESULTS = 5
 
 // Same matching rule as the Shop page: ignore case, accents, spaces and punctuation.
 const normalizeSearch = value =>
@@ -53,7 +52,6 @@ export default function HeaderSearch({ onOpen }) {
           Number(!normalizeSearch(a.name).includes(key)) -
           Number(!normalizeSearch(b.name).includes(key))
       )
-      .slice(0, MAX_RESULTS)
   }, [products, key])
 
   const close = (restoreFocus = true) => {
