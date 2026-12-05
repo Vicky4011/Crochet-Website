@@ -1385,3 +1385,9 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .hs-field, .hs-bar { transition: none; }
 }
+.hs-field input::-webkit-search-cancel-button,
+.hs-field input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}

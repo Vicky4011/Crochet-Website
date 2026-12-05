@@ -152,15 +152,19 @@ export default function HeaderSearch({ onOpen }) {
 
           {q && (
             <button
-              type="button"
-              className="hs-icon-btn"
-              aria-label="Clear search"
-              onClick={() => {
-                setQ('')
-                inputRef.current?.focus()
-              }}
+                type="button"
+                className="hs-icon-btn"
+                aria-label={q ? 'Clear search' : 'Close search'}
+                onClick={() => {
+                    if (q) {
+                        setQ('')
+                        inputRef.current?.focus()
+                    } else {
+                        close()
+                    }
+                }}
             >
-              <X size={16} />
+                <X size={18} />
             </button>
           )}
 
