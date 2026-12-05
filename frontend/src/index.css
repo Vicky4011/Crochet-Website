@@ -1310,12 +1310,21 @@ img {
   z-index: 85;
   width: min(680px, 88%);
   padding: 14px 16px 12px;
+  max-height: min(62vh, 520px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   background: #fffdf8;
   border: 1px solid #e9ded0;
   border-top: 0;
   border-radius: 0 0 18px 18px;
   box-shadow: 0 14px 24px #57463b1a;
 }
+.hs-panel::-webkit-scrollbar { width: 5px; }
+.hs-panel::-webkit-scrollbar-thumb { background: #d9c8b9; border-radius: 10px; }
+.hs-panel::-webkit-scrollbar-track { background: transparent; }
 .hs-title { margin: 0 0 8px; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #a2958c; }
 .hs-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .hs-chips button {
