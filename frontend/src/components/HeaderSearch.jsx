@@ -7,6 +7,14 @@ import { inr } from '../utils/format'
 
 const MAX_RESULTS = 5
 
+// Same matching rule as the Shop page: ignore case, accents, spaces and punctuation.
+const normalizeSearch = value =>
+  String(value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '')
+
 // Highlights the part of the text the visitor typed.
 function Hit({ text = '', term }) {
   const i = term ? text.toLowerCase().indexOf(term) : -1
@@ -20,7 +28,7 @@ function Hit({ text = '', term }) {
   )
 }
 
-export default function HeaderSearch() {
+export default function HeaderSearch({ onOpen }) {
   const { products, categories, loading } = useStore()
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
@@ -30,24 +38,23 @@ export default function HeaderSearch() {
   const buttonRef = useRef(null)
 
   const term = q.trim().toLowerCase()
+  const key = normalizeSearch(q)
 
   // Same fields the Shop page searches: name, description and category.
   const results = useMemo(() => {
-    if (!term) return []
+    if (!key) return []
 
     return products
       .filter(p =>
-        `${p.name} ${p.description || ''} ${p.category}`
-          .toLowerCase()
-          .includes(term)
+        normalizeSearch(`${p.name} ${p.description || ''} ${p.category}`).includes(key)
       )
       .sort(
         (a, b) =>
-          Number(!a.name.toLowerCase().includes(term)) -
-          Number(!b.name.toLowerCase().includes(term))
+          Number(!normalizeSearch(a.name).includes(key)) -
+          Number(!normalizeSearch(b.name).includes(key))
       )
       .slice(0, MAX_RESULTS)
-  }, [products, term])
+  }, [products, key])
 
   const close = (restoreFocus = true) => {
     setOpen(false)
@@ -114,7 +121,10 @@ export default function HeaderSearch() {
         aria-label="Search products"
         aria-expanded={open}
         aria-controls="header-search"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          onOpen?.()
+          setOpen(true)
+        }}
       >
         <Search size={20} />
       </button>
@@ -167,7 +177,7 @@ export default function HeaderSearch() {
 
       {open && (
         <div className="hs-panel" role="region" aria-label="Search results">
-          {!term && (
+          {!key && (
             <>
               <p className="hs-title">Popular</p>
               <div className="hs-chips">
@@ -187,15 +197,15 @@ export default function HeaderSearch() {
             </>
           )}
 
-          {term && loading && <p className="hs-none">Loading…</p>}
+          {key && loading && <p className="hs-none">Loading…</p>}
 
-          {term && !loading && results.length === 0 && (
+          {key && !loading && results.length === 0 && (
             <p className="hs-none">
               No pieces match “{q.trim()}”. Try another word.
             </p>
           )}
 
-          {term && results.length > 0 && (
+          {key && results.length > 0 && (
             <>
               <p className="hs-title">Products</p>
               <ul className="hs-list">
