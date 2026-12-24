@@ -45,7 +45,7 @@ export default function Shop() {
 
         {/* PAGE HEADING */}
 
-        <section className="shop-heading">
+        <section className="shop-heading" data-reveal="up">
 
           <span className="shop-kicker">
             Handmade with love
@@ -64,7 +64,7 @@ export default function Shop() {
 
         {/* FILTERS */}
 
-        <section className="shop-filters">
+        <section className="shop-filters" data-reveal="up" style={{ '--reveal-delay': '80ms' }}>
 
 
 
@@ -124,18 +124,21 @@ export default function Shop() {
 
           <section className="shop-product-grid">
 
-            {list.map(product => (
-              <ProductCard
+            {list.map((product, index) => (
+              <div
                 key={product.id}
-                p={product}
-              />
+                data-reveal="scale"
+                style={{ '--reveal-delay': `${(index % 4) * 65}ms` }}
+              >
+                <ProductCard p={product} />
+              </div>
             ))}
 
           </section>
 
         ) : (
 
-          <div className="shop-empty">
+          <div className="shop-empty" data-reveal="up">
 
             <span>🌸</span>
 

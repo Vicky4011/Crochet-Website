@@ -116,15 +116,19 @@ export default function HeaderSearch({ onOpen }) {
         ref={buttonRef}
         type="button"
         className="hs-open"
-        aria-label="Search products"
+        aria-label={open ? 'Close search' : 'Search products'}
         aria-expanded={open}
         aria-controls="header-search"
         onClick={() => {
-          onOpen?.()
-          setOpen(true)
+          if (open) {
+            close()
+          } else {
+            onOpen?.()
+            setOpen(true)
+          }
         }}
       >
-        <Search size={20} />
+        {open ? <X size={20} /> : <Search size={20} />}
       </button>
 
       <form
@@ -151,7 +155,7 @@ export default function HeaderSearch({ onOpen }) {
           {open && (
             <button
               type="button"
-              className="hs-icon-btn"
+              className="hs-icon-btn hs-bar-close"
               aria-label="Close search"
               onClick={() => close()}
             >

@@ -168,7 +168,7 @@ export default function Home() {
       <section className="crochet-hero" id="home">
         <div className="crochet-hero-inner">
 
-          <div className="crochet-hero-copy">
+          <div className="crochet-hero-copy" data-reveal="left">
 
             <span className="crochet-kicker">
               Little things, lovingly made
@@ -199,7 +199,7 @@ export default function Home() {
 
           </div>
 
-          <div className="crochet-hero-visual">
+          <div className="crochet-hero-visual" data-reveal="scale" style={{ '--reveal-delay': '120ms' }}>
 
             <span className="crochet-flower flower-one">✿</span>
 
@@ -239,7 +239,7 @@ export default function Home() {
 
       {/* TRUST STRIP */}
 
-      <section className="crochet-trust">
+      <section className="crochet-trust" data-reveal="up">
         <span>Made with love</span>
         <span>Thoughtful details</span>
         <span>Made just for you</span>
@@ -250,7 +250,7 @@ export default function Home() {
 
       <section className="crochet-section crochet-categories">
 
-        <div className="crochet-section-heading">
+        <div className="crochet-section-heading" data-reveal="up">
           <span>A little something for everyone</span>
           <h2>Explore our categories</h2>
           <p>
@@ -269,6 +269,8 @@ export default function Home() {
                 key={category.id}
                 to={`/shop?cat=${encodeURIComponent(category.name)}`}
                 className="crochet-category-card"
+                data-reveal="scale"
+                style={{ '--reveal-delay': `${Math.min(index, 6) * 65}ms` }}
               >
                 <div className="category-image-wrap">
                   {category.image_url ? (
@@ -313,7 +315,7 @@ export default function Home() {
 
         <div className="crochet-section">
 
-          <div className="crochet-section-heading">
+          <div className="crochet-section-heading" data-reveal="up">
             <span>Picked with love</span>
             <h2>Featured pieces</h2>
             <p>
@@ -327,11 +329,14 @@ export default function Home() {
             <ErrorBox msg={error} retry={reload} />
           ) : featured.length ? (
             <div className="grid-p">
-              {featured.map(product => (
-                <ProductCard
+              {featured.map((product, index) => (
+                <div
                   key={product.id}
-                  p={product}
-                />
+                  data-reveal="up"
+                  style={{ '--reveal-delay': `${index * 80}ms` }}
+                >
+                  <ProductCard p={product} />
+                </div>
               ))}
             </div>
           ) : (
@@ -340,7 +345,7 @@ export default function Home() {
             </p>
           )}
 
-          <div className="text-center mt-10">
+          <div className="text-center mt-10" data-reveal="up">
             <Link to="/shop" className="crochet-secondary">
               View all pieces
               <ArrowRight size={15} />
@@ -358,7 +363,7 @@ export default function Home() {
 
         <div className="crochet-story-inner">
 
-          <div className="crochet-story-image">
+          <div className="crochet-story-image" data-reveal="left">
 
             {aboutImage ? (
               <img
@@ -377,7 +382,7 @@ export default function Home() {
 
           </div>
 
-          <div className="crochet-story-content">
+          <div className="crochet-story-content" data-reveal="right" style={{ '--reveal-delay': '100ms' }}>
 
             <span className="crochet-kicker">
               A little about us
@@ -419,7 +424,7 @@ export default function Home() {
 
       <section className="crochet-section">
 
-        <div className="crochet-section-heading">
+        <div className="crochet-section-heading" data-reveal="up">
           <span>The handmade difference</span>
           <h2>Why choose handmade?</h2>
           <p>
@@ -429,8 +434,13 @@ export default function Home() {
 
         <div className="crochet-why-grid">
 
-          {WHY.map(({ icon: Icon, title, text }) => (
-            <article className="crochet-why-card" key={title}>
+          {WHY.map(({ icon: Icon, title, text }, index) => (
+            <article
+              className="crochet-why-card"
+              key={title}
+              data-reveal="scale"
+              style={{ '--reveal-delay': `${index * 75}ms` }}
+            >
 
               <div className="why-icon">
                 <Icon size={25} />
@@ -452,17 +462,19 @@ export default function Home() {
 
       <section className="crochet-testimonials">
 
-        <div className="crochet-section-heading">
+        <div className="crochet-section-heading" data-reveal="up">
           <span>A little love from our customers</span>
           <h2>Kind words</h2>
         </div>
 
         <div className="crochet-testimonial-grid">
 
-          {TST.map(([quote, name]) => (
+          {TST.map(([quote, name], index) => (
             <article
               className="crochet-testimonial"
               key={name}
+              data-reveal="up"
+              style={{ '--reveal-delay': `${index * 90}ms` }}
             >
 
               <div className="testimonial-stars">

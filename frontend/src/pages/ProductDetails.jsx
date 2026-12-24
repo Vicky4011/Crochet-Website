@@ -156,7 +156,7 @@ export default function ProductDetails() {
       </p>
 
       <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
-        <div>
+        <div data-reveal="left">
           <div className="relative overflow-hidden rounded-3xl">
             <div
               key={p.id}
@@ -210,7 +210,7 @@ export default function ProductDetails() {
           </div>
         </div>
 
-        <div>
+        <div data-reveal="right" style={{ '--reveal-delay': '80ms' }}>
           <span className="tag">{p.category}</span>
 
           <h1 className="mt-3 text-3xl sm:text-4xl">
@@ -266,10 +266,18 @@ export default function ProductDetails() {
       </div>
 
       <section className="py-14">
-        <Heading>You may also love</Heading>
+        <div data-reveal="up">
+          <Heading>You may also love</Heading>
+        </div>
         <div className="grid-p">
-          {rel.map(x => (
-            <ProductCard key={x.id} p={x} />
+          {rel.map((x, index) => (
+            <div
+              key={x.id}
+              data-reveal="up"
+              style={{ '--reveal-delay': `${index * 75}ms` }}
+            >
+              <ProductCard p={x} />
+            </div>
           ))}
         </div>
       </section>

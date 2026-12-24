@@ -15,7 +15,7 @@ export default function Footer() {
       <div className="crochet-footer-inner">
 
         {/* Business information */}
-        <div className="footer-business">
+        <div className="footer-business" data-reveal="up">
           <div className="footer-logo">
             <span>✿</span>
             {s.businessName || 'Crochet By Balki'}
@@ -32,7 +32,7 @@ export default function Footer() {
         </div>
 
         {/* Contact information */}
-        <div className="footer-column">
+        <div className="footer-column" data-reveal="up" style={{ '--reveal-delay': '90ms' }}>
           <h3>Say hello</h3>
 
           {s.email && (

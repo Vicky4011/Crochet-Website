@@ -1222,8 +1222,16 @@ img {
 }
 
 /* ---------- Header search ---------- */
-.crochet-header-inner { position: relative; }
-.crochet-header-tools { display: flex; align-items: center; gap: 6px; }
+.crochet-header-inner { position: relative; gap: 16px; }
+.crochet-brand { position: relative; z-index: 90; flex-shrink: 0; }
+.crochet-header-tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: flex-end;
+  gap: 6px;
+}
 
 .hs { display: contents; }
 
@@ -1246,7 +1254,7 @@ img {
 .hs-chips button:focus-visible,
 .hs-result:focus-visible { outline: 3px solid #c9827c; outline-offset: 2px; }
 
-/* The bar grows out from the right, over the header links. */
+/* The bar grows out from the right over the header links, keeping the brand visible. */
 .hs-bar {
   position: absolute;
   inset: 0;
@@ -1254,13 +1262,13 @@ img {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 0 6% 0 8%;
   background: rgba(255, 253, 248, .98);
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: opacity .2s, visibility 0s .2s;
 }
-.hs-bar.open { opacity: 1; visibility: visible; transition: opacity .2s; }
+.hs-bar.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .2s; }
 
 .hs-field {
   display: flex;
@@ -1268,7 +1276,7 @@ img {
   gap: 10px;
   height: 46px;
   width: 46px;
-  padding: 0 15px;
+  padding: 0 0 0 15px;
   overflow: hidden;
   border: 1px solid #e7d9c8;
   border-radius: 30px;
@@ -1276,7 +1284,7 @@ img {
   color: #9b8d83;
   transition: width .35s cubic-bezier(.2, .8, .2, 1);
 }
-.hs-bar.open .hs-field { width: min(680px, 100%); }
+.hs-bar.open .hs-field { width: min(640px, 100%); }
 .hs-field:focus-within { border-color: #c9827c; box-shadow: 0 0 0 3px #c9827c18; }
 .hs-field-icon { flex: none; }
 .hs-field input {
@@ -1290,8 +1298,8 @@ img {
 }
 .hs-icon-btn {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
   border: 0;
@@ -1306,9 +1314,10 @@ img {
 .hs-panel {
   position: absolute;
   top: 100%;
-  right: 6%;
+  right: 0;
   z-index: 85;
-  width: min(680px, 88%);
+  width: min(640px, 100%);
+  min-width: min(360px, 88vw);
   padding: 14px 16px 12px;
   max-height: min(62vh, 520px);
   overflow-y: auto;
@@ -1356,11 +1365,32 @@ img {
 .hs-none { margin: 4px 0; padding: 8px 10px; font-size: 14px; color: #a2958c; }
 
 @media (max-width: 850px) {
-  .hs-bar { padding: 0 5%; }
-  .hs-panel { right: 5%; left: 5%; width: auto; }
+  .hs-panel { right: 0; width: min(560px, 88vw); min-width: 0; }
 }
 @media (max-width: 600px) {
+  .crochet-header-tools { position: static; }
   .hs-open { margin-left: 0; }
+  /* Drop search bar below the header on mobile so the brand stays visible */
+  .hs-bar {
+    top: 100%;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    height: 64px;
+    padding: 0 5%;
+    border-top: 1px solid #e9ded0;
+    border-bottom: 1px solid #e9ded0;
+    box-shadow: 0 10px 20px #57463b10;
+  }
+  .hs-bar.open .hs-field { width: 100%; padding-right: 15px; }
+  .hs-bar-close { display: none; }
+  .hs-panel {
+    top: calc(100% + 64px);
+    left: 5%;
+    right: 5%;
+    width: auto;
+    min-width: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hs-field, .hs-bar { transition: none; }
@@ -1370,4 +1400,118 @@ img {
   -webkit-appearance: none;
   appearance: none;
   display: none;
+}
+
+/* =====================================
+   BIDIRECTIONAL SCROLL ANIMATIONS
+===================================== */
+
+:root {
+  --scroll-progress: 0;
+  --scroll-y: 0px;
+}
+
+/* Slim progress bar along bottom edge of sticky header */
+.scroll-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scroll-progress-bar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  background: linear-gradient(90deg, #c9827c 0%, #d9a08f 50%, #89977b 100%);
+  will-change: transform;
+  transition: transform 0.08s linear;
+}
+
+/* Subtle elevation when header is scrolled */
+.crochet-header {
+  transition: box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.crochet-header.is-scrolled {
+  background: rgba(255, 253, 248, 0.98);
+  box-shadow: 0 8px 24px rgba(88, 70, 61, 0.08);
+}
+
+/* Reveal base state */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: none;
+  will-change: opacity, transform;
+}
+
+[data-reveal="down"] {
+  transform: translate3d(0, -24px, 0);
+}
+
+[data-reveal="left"] {
+  transform: translate3d(-28px, 0, 0);
+}
+
+[data-reveal="right"] {
+  transform: translate3d(28px, 0, 0);
+}
+
+[data-reveal="scale"] {
+  transform: translate3d(0, 18px, 0) scale(0.95);
+}
+
+/* Same smooth entrance animation whether scrolling down or back up */
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+.grid-p > [data-reveal],
+.shop-product-grid > [data-reveal] {
+  height: 100%;
+}
+
+/* Gentle scroll-linked parallax for hero decorative elements */
+.crochet-hero .note-one {
+  translate: 0 calc(var(--scroll-y, 0px) * -0.07);
+}
+
+.crochet-hero .note-two {
+  translate: 0 calc(var(--scroll-y, 0px) * 0.06);
+}
+
+.crochet-hero .flower-one {
+  translate: 0 calc(var(--scroll-y, 0px) * 0.09);
+}
+
+.crochet-hero .flower-two {
+  translate: 0 calc(var(--scroll-y, 0px) * -0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .scroll-progress-bar {
+    display: none;
+  }
+
+  .crochet-hero .note-one,
+  .crochet-hero .note-two,
+  .crochet-hero .flower-one,
+  .crochet-hero .flower-two {
+    translate: none;
+  }
 }

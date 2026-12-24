@@ -147,6 +147,10 @@ export default function Navbar() {
 
       </div>
 
+      <div className="scroll-progress-track" aria-hidden="true">
+        <div className="scroll-progress-bar" />
+      </div>
+
     </header>
   )
 }
