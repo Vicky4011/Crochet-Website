@@ -623,16 +623,27 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 253, 248, .96);
-  border-bottom: 1px solid #e9ded0;
-  backdrop-filter: blur(12px);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.46) 0%,
+      rgba(255, 253, 248, 0.22) 50%,
+      rgba(255, 255, 255, 0.34) 100%
+    );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 30px rgba(88, 70, 61, 0.08);
+  backdrop-filter: blur(28px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.04);
 }
 
 .crochet-header-inner {
-  max-width: 1250px;
+  max-width: 1380px;
   min-height: 80px;
   margin: auto;
-  padding: 0 6% 0 8%;
+  padding: 0 3% 0 3%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -886,7 +897,7 @@
 @media (max-width: 850px) {
 
   .crochet-header-inner {
-    padding: 0 5%;
+    padding: 0 3%;
   }
 
   .crochet-nav {
@@ -923,10 +934,16 @@
     left: 0;
     right: 0;
     padding: 20px 7%;
-    background: #fffdf8;
-    border-top: 1px solid #e9ded0;
-    border-bottom: 1px solid #e9ded0;
-    box-shadow: 0 12px 20px #57463b12;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.62) 0%,
+      rgba(255, 253, 248, 0.45) 100%
+    );
+    border-top: 1px solid rgba(255, 255, 255, 0.7);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(26px) saturate(185%);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    box-shadow: 0 18px 34px rgba(87, 70, 59, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   }
 
   .crochet-nav.open {
@@ -1148,10 +1165,18 @@ img {
   max-width: 90vw;
   max-height: 70vh;
   overflow-y: auto;
-  background: #fffdf8;
-  border: 1px solid #e9ded0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 253, 248, 0.36) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.78);
   border-radius: 14px;
-  box-shadow: 0 18px 34px #57463b1f;
+  backdrop-filter: blur(28px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.04);
+  box-shadow:
+    0 20px 42px rgba(87, 70, 59, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .crochet-dropdown-menu a {
@@ -1262,7 +1287,13 @@ img {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  background: rgba(255, 253, 248, .98);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 253, 248, 0.24) 100%
+  );
+  backdrop-filter: blur(28px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.04);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1325,11 +1356,19 @@ img {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  background: #fffdf8;
-  border: 1px solid #e9ded0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 253, 248, 0.4) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.78);
   border-top: 0;
   border-radius: 0 0 18px 18px;
-  box-shadow: 0 14px 24px #57463b1a;
+  backdrop-filter: blur(28px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.04);
+  box-shadow:
+    0 20px 38px rgba(87, 70, 59, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 .hs-panel::-webkit-scrollbar { width: 5px; }
 .hs-panel::-webkit-scrollbar-thumb { background: #d9c8b9; border-radius: 10px; }
@@ -1432,14 +1471,38 @@ img {
   transition: transform 0.08s linear;
 }
 
-/* Subtle elevation when header is scrolled */
+/* Ultra-smooth continuous hide/show + subtle elevation when header is scrolled */
 .crochet-header {
-  transition: box-shadow 0.3s ease, background-color 0.3s ease;
+  transform: translate3d(0, var(--header-offset, 0px), 0);
+  opacity: var(--header-opacity, 1);
+  will-change: transform, opacity;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    box-shadow 0.4s ease,
+    background-color 0.35s ease;
+}
+
+.crochet-header.is-hidden {
+  box-shadow: none;
+  pointer-events: none;
 }
 
 .crochet-header.is-scrolled {
-  background: rgba(255, 253, 248, 0.98);
-  box-shadow: 0 8px 24px rgba(88, 70, 61, 0.08);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.54) 0%,
+    rgba(255, 253, 248, 0.3) 50%,
+    rgba(255, 255, 255, 0.4) 100%
+  );
+  box-shadow:
+    0 14px 38px rgba(88, 70, 61, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.crochet-header.is-scrolled.is-hidden {
+  box-shadow: none;
 }
 
 /* Reveal base state */
@@ -1498,6 +1561,11 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .crochet-header {
+    transition: none;
+    transform: none !important;
+  }
+
   [data-reveal] {
     opacity: 1 !important;
     transform: none !important;

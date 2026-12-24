@@ -1,9 +1,16 @@
-import { useEffect, useState } from 'react'
-import { Plus, ImagePlus, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Plus, ImagePlus, Search, X } from 'lucide-react'
 import ProductRows from '../../components/ProductRows'
 import { Modal, Confirm, Loading } from '../../components/ui'
 import { useStore } from '../../context/StoreContext'
 import useTitle from '../../hooks/useTitle'
+
+const normalizeSearch = value =>
+  String(value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '')
 
 function Form({ init, categories, onSave, onClose }) {
   const [f, setF] = useState(init)
@@ -379,6 +386,19 @@ export default function Products() {
 
   const [form, setForm] = useState(null)
   const [del, setDel] = useState(null)
+  const [query, setQuery] = useState('')
+
+  const searchKey = normalizeSearch(query)
+
+  const filteredProducts = useMemo(() => {
+    if (!searchKey) return s.products
+
+    return s.products.filter(product =>
+      normalizeSearch(
+        `${product.name} ${product.category} ${product.description || ''} ${product.price}`
+      ).includes(searchKey)
+    )
+  }, [s.products, searchKey])
 
   if (s.loading) return <Loading />
 
@@ -419,11 +439,59 @@ export default function Products() {
         </button>
       </div>
 
-      <ProductRows
-        items={s.products}
-        onEdit={product => setForm(product)}
-        onDelete={setDel}
-      />
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="relative min-w-0 flex-1">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/45"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder="Search products by name, category or price..."
+            aria-label="Search admin products"
+            className="input pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-ink/50 transition hover:bg-beige/70 hover:text-ink"
+            >
+              <X size={15} />
+            </button>
+          )}
+        </div>
+
+        {searchKey && (
+          <p className="text-xs text-ink/60">
+            Showing {filteredProducts.length} of {s.products.length}
+          </p>
+        )}
+      </div>
+
+      {searchKey && !filteredProducts.length ? (
+        <div className="rounded-2xl bg-card p-8 text-center">
+          <p className="text-sm text-ink/70">
+            No products match “{query.trim()}”.
+          </p>
+          <button
+            type="button"
+            className="btn btn-out btn-sm mt-3"
+            onClick={() => setQuery('')}
+          >
+            Clear search
+          </button>
+        </div>
+      ) : (
+        <ProductRows
+          items={filteredProducts}
+          onEdit={product => setForm(product)}
+          onDelete={setDel}
+        />
+      )}
 
       {form && (
         <Form

@@ -26,11 +26,35 @@ export default function useScrollAnimations(routeKey) {
 
     const root = document.documentElement
     const header = document.querySelector('.crochet-header')
+    let lastScrollY = window.scrollY || 0
+    let headerOffset = 0
     let rafId = null
+
+    const shouldKeepHeaderVisible = () => {
+      if (!header) return true
+      return Boolean(
+        header.querySelector('.crochet-nav.open') ||
+        header.querySelector('.hs-bar.open') ||
+        header.querySelector('.crochet-dropdown.open') ||
+        header.contains(document.activeElement)
+      )
+    }
+
+    const applyHeaderState = (offset, height) => {
+      if (!header) return
+      const ratio = height > 0 ? Math.min(1, Math.max(0, offset / height)) : 0
+      header.style.setProperty('--header-offset', `${(-offset).toFixed(2)}px`)
+      header.style.setProperty('--header-opacity', `${(1 - ratio * 0.15).toFixed(3)}`)
+      header.classList.toggle('is-hidden', ratio > 0.98)
+    }
+
+    if (header) {
+      applyHeaderState(0, header.offsetHeight || 80)
+    }
 
     const updateScrollMetrics = () => {
       rafId = null
-      const scrollY = window.scrollY || 0
+      const scrollY = Math.max(0, window.scrollY || 0)
       const maxScroll = Math.max(1, root.scrollHeight - window.innerHeight)
       const progress = Math.min(1, Math.max(0, scrollY / maxScroll))
 
@@ -39,7 +63,20 @@ export default function useScrollAnimations(routeKey) {
 
       if (header) {
         header.classList.toggle('is-scrolled', scrollY > 24)
+        const height = header.offsetHeight || 80
+        const delta = scrollY - lastScrollY
+
+        if (scrollY <= 80 || shouldKeepHeaderVisible()) {
+          headerOffset = 0
+        } else {
+          // Gently track scroll delta (slightly eased) for ultra-smooth glide in both directions
+          headerOffset = Math.min(height, Math.max(0, headerOffset + delta * 0.85))
+        }
+
+        applyHeaderState(headerOffset, height)
       }
+
+      lastScrollY = scrollY
     }
 
     const onScroll = () => {
@@ -110,7 +147,12 @@ export default function useScrollAnimations(routeKey) {
       window.removeEventListener('resize', onScroll)
       window.cancelAnimationFrame(initialFrame)
       if (rafId !== null) window.cancelAnimationFrame(rafId)
-      if (header) header.classList.remove('is-scrolled')
+      if (header) {
+        header.classList.remove('is-scrolled')
+        header.classList.remove('is-hidden')
+        header.style.removeProperty('--header-offset')
+        header.style.removeProperty('--header-opacity')
+      }
     }
   }, [routeKey])
 }
