@@ -26,6 +26,9 @@ export default function useScrollAnimations(routeKey) {
 
     const root = document.documentElement
     const header = document.querySelector('.crochet-header')
+    if (header && header.contains(document.activeElement) && document.activeElement !== document.body) {
+      document.activeElement.blur?.()
+    }
     let lastScrollY = window.scrollY || 0
     let headerOffset = 0
     let rafId = null
@@ -36,7 +39,7 @@ export default function useScrollAnimations(routeKey) {
         header.querySelector('.crochet-nav.open') ||
         header.querySelector('.hs-bar.open') ||
         header.querySelector('.crochet-dropdown.open') ||
-        header.contains(document.activeElement)
+        header.querySelector('input:focus, textarea:focus, select:focus, :focus-visible')
       )
     }
 
