@@ -44,6 +44,8 @@ export default function Login() {
         <p className="text-sm text-ink/60">{settings.businessName}</p>
 
         <input
+          id="admin-email"
+          name="email"
           className="input"
           type="email"
           placeholder="Email"
@@ -55,6 +57,8 @@ export default function Login() {
 
         <div className="relative">
           <input
+            id="admin-password"
+            name="password"
             className="input pr-12"
             type={showPassword ? 'text' : 'password'}
             placeholder="Password"

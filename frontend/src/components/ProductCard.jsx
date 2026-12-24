@@ -71,10 +71,10 @@ export default function ProductCard({ p }) {
       </div>
 
       {/* Product Details */}
-      <div className="flex flex-1 flex-col p-3 sm:p-4">
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
 
         {/* Product Name */}
-        <h3 className="flex min-h-[44px] items-center font-serif text-[16px] leading-snug text-[#40352f] sm:text-lg">
+        <h3 className="flex min-h-[46px] items-start font-serif text-[15px] leading-snug text-[#40352f] sm:min-h-[50px] sm:text-lg">
           <Link
             to={`/product/${p.id}`}
             className="line-clamp-2 transition-colors hover:text-[#71836e]"
@@ -88,16 +88,15 @@ export default function ProductCard({ p }) {
           {inr(p.price)}
         </p>
 
-
         {/* WhatsApp Button */}
         <a
           href={waLink(p, settings.whatsapp)}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#71836e] px-3 py-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#5d705a] sm:text-xs"
+          className="mt-auto flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#71836e] px-2.5 py-2.5 text-[10.5px] font-semibold text-white transition-colors hover:bg-[#5d705a] sm:gap-2 sm:px-3 sm:text-xs"
         >
-          <MessageCircle size={15} />
-          Enquire on WhatsApp
+          <MessageCircle size={14} className="shrink-0 sm:size-[15px]" />
+          <span className="mt-0.5 sm:mt-0">Enquire on WhatsApp</span>
         </a>
 
       </div>

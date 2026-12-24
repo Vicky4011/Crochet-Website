@@ -143,6 +143,8 @@ export default function HeaderSearch({ onOpen }) {
 
           <input
             ref={inputRef}
+            id="header-search-input"
+            name="q"
             type="search"
             value={q}
             onChange={e => setQ(e.target.value)}
@@ -156,7 +158,7 @@ export default function HeaderSearch({ onOpen }) {
             <button
               type="button"
               className="hs-icon-btn hs-bar-close"
-              aria-label="Close search"
+              aria-label="Close search bar"
               onClick={() => close()}
             >
               <X size={20} />

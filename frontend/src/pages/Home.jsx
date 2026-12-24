@@ -294,14 +294,14 @@ export default function Home() {
           </div>
           {categoryArrows.left && (
             <button onClick={() => scrollCategories(-1)} aria-label="Previous categories"
-              className="absolute left-3 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/10 text-white backdrop-blur-sm hover:bg-black/30">
-              <ChevronLeft size={22} className="drop-shadow" />
+              className="absolute left-2 top-[68px] z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[#e9ded0] bg-[#fffdf8]/95 text-[#504540] shadow-md backdrop-blur-sm transition hover:bg-white sm:left-3 sm:top-[95px] sm:h-11 sm:w-11">
+              <ChevronLeft size={21} />
             </button>
           )}
           {categoryArrows.right && (
             <button onClick={() => scrollCategories(1)} aria-label="Next categories"
-              className="absolute right-3 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/10 text-white backdrop-blur-sm hover:bg-black/30">
-              <ChevronRight size={22} className="drop-shadow" />
+              className="absolute right-2 top-[68px] z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[#e9ded0] bg-[#fffdf8]/95 text-[#504540] shadow-md backdrop-blur-sm transition hover:bg-white sm:right-3 sm:top-[95px] sm:h-11 sm:w-11">
+              <ChevronRight size={21} />
             </button>
           )}
         </div>

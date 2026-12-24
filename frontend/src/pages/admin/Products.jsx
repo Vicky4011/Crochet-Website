@@ -446,6 +446,8 @@ export default function Products() {
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/45"
           />
           <input
+            id="admin-product-search"
+            name="search"
             type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}

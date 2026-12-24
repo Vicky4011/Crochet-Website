@@ -43,7 +43,7 @@ export default function Footer() {
           )}
 
           {s.phone && (
-            <a href={`tel:${s.phone}`}>
+            <a href={`tel:${String(s.phone).replace(/[^\d+]/g, '')}`}>
               <Phone size={15} />
               {s.phone}
             </a>

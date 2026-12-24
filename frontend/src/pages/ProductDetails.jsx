@@ -5,8 +5,7 @@ import {
   Share2,
   X,
   Copy,
-  Check,
-  Send
+  Check
 } from 'lucide-react'
 import Art from '../components/Art'
 import ProductCard from '../components/ProductCard'
@@ -37,6 +36,15 @@ export default function ProductDetails() {
     setI(0)
   }, [id])
 
+  useEffect(() => {
+    if (!shareOpen) return
+    const onKey = e => {
+      if (e.key === 'Escape') setShareOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [shareOpen])
+
   // Keep the active thumbnail visible by scrolling only the thumbnail strip.
   useEffect(() => {
     const strip = thumbsRef.current
@@ -55,7 +63,9 @@ export default function ProductDetails() {
   }, [i])
 
   useTitle(
-    p ? `${p.name} | ${settings.businessName}` : 'Product',
+    p
+      ? `${p.name} | ${settings.businessName}`
+      : `Product not found | ${settings.businessName || 'Crochet By Balki'}`,
     p?.description
   )
 
@@ -185,7 +195,7 @@ export default function ProductDetails() {
 
           <div
             ref={thumbsRef}
-            className="mt-3 flex snap-x gap-2 overflow-x-auto pb-2"
+            className="mt-3 flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {(p.images?.length ? p.images : [null, null, null, null]).map((_, k) => (
               <button
@@ -243,7 +253,7 @@ export default function ProductDetails() {
             href={waLink(p, settings.whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-wa sticky bottom-3 w-full py-3.5 shadow-lg lg:static lg:shadow-none"
+            className="btn btn-wa w-full py-3.5 shadow-sm"
           >
             <MessageCircle size={18} />
             Enquire on WhatsApp
@@ -340,7 +350,15 @@ export default function ProductDetails() {
                 rel="noopener noreferrer"
                 className="flex flex-col items-center gap-2 rounded-2xl bg-[#1877F2]/10 p-4 text-sm font-medium text-ink transition hover:bg-[#1877F2]/20"
               >
-                <Send size={24} className="text-[#1877F2]" />
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="#1877F2"
+                  aria-hidden="true"
+                >
+                  <path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V22h3.4z" />
+                </svg>
                 Facebook
               </a>
 

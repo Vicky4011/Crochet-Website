@@ -69,6 +69,8 @@ export default function Shop() {
 
 
           <select
+            id="shop-category"
+            name="category"
             value={category}
             onChange={e =>
               setSp(
@@ -92,6 +94,8 @@ export default function Shop() {
 
 
           <select
+            id="shop-sort"
+            name="sort"
             value={sort}
             onChange={e => setSort(e.target.value)}
             aria-label="Sort products"
