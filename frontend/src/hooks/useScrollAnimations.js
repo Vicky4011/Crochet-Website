@@ -55,6 +55,19 @@ export default function useScrollAnimations(routeKey) {
       applyHeaderState(0, header.offsetHeight || 80)
     }
 
+    const RESET_BUFFER = 48 // strictly greater than max reveal translateY (26px)
+
+    const resetOffscreenReveals = () => {
+      const vh = window.innerHeight
+      revealElements().forEach(el => {
+        if (!el.classList.contains('is-visible')) return
+        const rect = el.getBoundingClientRect()
+        if (rect.bottom < -RESET_BUFFER || rect.top > vh + RESET_BUFFER) {
+          el.classList.remove('is-visible')
+        }
+      })
+    }
+
     const updateScrollMetrics = () => {
       rafId = null
       const scrollY = Math.max(0, window.scrollY || 0)
@@ -79,6 +92,7 @@ export default function useScrollAnimations(routeKey) {
         applyHeaderState(headerOffset, height)
       }
 
+      resetOffscreenReveals()
       lastScrollY = scrollY
     }
 
@@ -88,16 +102,14 @@ export default function useScrollAnimations(routeKey) {
       }
     }
 
-    // Symmetric intersection observer so scrolling down and scrolling back up
-    // trigger and replay the exact same animation at both edges.
+    // Two-zone hysteresis prevents an IntersectionObserver feedback loop where
+    // resetting transform: translateY(26px) moves the element back into view and
+    // causes blinking right at the top/bottom edge of the viewport.
     const io = new IntersectionObserver(
       entries => {
         entries.forEach(entry => {
-          const el = entry.target
           if (entry.isIntersecting) {
-            el.classList.add('is-visible')
-          } else {
-            el.classList.remove('is-visible')
+            entry.target.classList.add('is-visible')
           }
         })
       },
