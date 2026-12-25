@@ -181,14 +181,15 @@ export default function Home() {
             </h1>
 
             <p>
-              Thoughtful crochet creations, stitched slowly
-              and made with lots of love. Find a little piece
-              of handmade joy for yourself or someone special.
+              Hello! Welcome to my little crochet corner. Every piece you see
+              here is handmade with love, one stitch at a time! Whether it's a
+              treat for yourself or a gift for someone special, I hope you like
+              it as much as I love making it!
             </p>
 
             <div className="crochet-actions">
               <Link to="/shop" className="crochet-primary">
-                Shop the collection
+                Explore Our Creations
                 <ArrowRight size={16} />
               </Link>
 
@@ -222,7 +223,7 @@ export default function Home() {
             </div>
 
             <span className="crochet-floating-note note-one">
-              Stitched with ♡
+              Handmade with ♡
             </span>
 
             <span className="crochet-floating-note note-two">
@@ -240,8 +241,8 @@ export default function Home() {
       {/* TRUST STRIP */}
 
       <section className="crochet-trust" data-reveal="up">
-        <span>Made with love</span>
-        <span>Thoughtful details</span>
+        <span>Love in every loop.</span>
+        <span>Every stitch counts.</span>
         <span>Made just for you</span>
       </section>
 
@@ -254,7 +255,7 @@ export default function Home() {
           <span>A little something for everyone</span>
           <h2>Explore our categories</h2>
           <p>
-            Find the kind of handmade joy you're looking for.
+            Bring home a little handmade happiness
           </p>
         </div>
 
@@ -316,7 +317,7 @@ export default function Home() {
         <div className="crochet-section">
 
           <div className="crochet-section-heading" data-reveal="up">
-            <span>Picked with love</span>
+            <span>Crafted with love</span>
             <h2>Featured pieces</h2>
             <p>
               A few favourites from our crochet corner.
@@ -393,15 +394,40 @@ export default function Home() {
             </h2>
 
             <p>
-              Welcome to our little crochet corner!
-              Each piece is thoughtfully handmade,
-              one loop at a time.
+              My love for crochet began when I was just a little girl, learning
+              the art at school. Years passed, and my little crochet kit slowly
+              found its way to the back of the cupboard, almost forgotten.
             </p>
 
             <p>
-              We believe the best gifts carry a little
-              warmth, a little personality and a whole
-              lot of love.
+              During the lockdown, my Mom thought it was time to let go of that
+              old kit that had been collecting dust. But before saying goodbye,
+              I decided to give crochet one more try. Just a little attempt to
+              see if I still remembered how to do it.
+            </p>
+
+            <p>
+              Little did I know that I was about to rediscover something I would
+              fall in love with all over again!
+            </p>
+
+            <p>
+              What started as a trip down memory lane soon became a source of
+              happiness I can't quite put into words. There's something so
+              special about turning a simple strand of yarn into something made
+              with your own hands.
+            </p>
+
+            <p>
+              And that's how Crochet By Balki came to life. I started this
+              little space to share the joy I've found in every loop, every
+              stitch and every finished and unfinished project.
+            </p>
+
+            <p>
+              I hope these little handmade pieces bring you even a fraction of
+              the happiness they've brought me. After all, something made with
+              love deserves to be shared.❤️
             </p>
 
             <div className="crochet-signature">
