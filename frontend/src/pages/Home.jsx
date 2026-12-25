@@ -175,7 +175,7 @@ export default function Home() {
             </span>
 
             <h1>
-              Made by hand.
+              Made with love.
               <br />
               <em>Made to be loved.</em>
             </h1>
