@@ -279,10 +279,14 @@
 }
 
 .crochet-story-content p {
-  font-size: 13px;
-  line-height: 1.95;
-  color: #7c706a;
-  margin-bottom: 12px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.72;
+  letter-spacing: 0.01em;
+  color: #6b5e58;
+  margin-bottom: 14px;
 }
 
 .crochet-signature {

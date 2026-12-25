@@ -175,9 +175,9 @@ export default function Home() {
             </span>
 
             <h1>
-              Made by hand.
+              Let's Yarn Over.
               <br />
-              <em>Made to be loved.</em>
+              <em>Pull through and Repeat</em>
             </h1>
 
             <p>
@@ -253,7 +253,7 @@ export default function Home() {
 
         <div className="crochet-section-heading" data-reveal="up">
           <span>A little something for everyone</span>
-          <h2>Explore our categories</h2>
+          <h2>Explore our Creations</h2>
           <p>
             Bring home a little handmade happiness
           </p>
@@ -435,7 +435,7 @@ export default function Home() {
             </div>
 
             <Link to="/shop" className="crochet-primary">
-              Meet the collection
+              Explore our Collections
               <ArrowRight size={16} />
             </Link>
 
