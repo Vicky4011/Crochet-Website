@@ -22,18 +22,17 @@ export default function Footer() {
           </div>
 
           <p>
-            Handmade treasures, created with care
-            and a little extra love.
+            Handmade treasures, crafted with care, passion and extra love.
           </p>
 
           <div className="footer-made">
-            Made with ♡ and lots of love.
+            Made with lots of love
           </div>
         </div>
 
         {/* Contact information */}
         <div className="footer-column" data-reveal="up" style={{ '--reveal-delay': '90ms' }}>
-          <h3>Say hello</h3>
+          <h3>Reach out to Us</h3>
 
           {s.email && (
             <a href={`mailto:${s.email}`}>
@@ -74,11 +73,11 @@ export default function Footer() {
 
       <div className="crochet-footer-bottom">
         <span>
-          © {new Date().getFullYear()} {s.businessName || 'Crochet By Balki'}
+          © 2027 {s.businessName || 'Crochet By Balki'}
         </span>
 
         <span>
-          MADE WITH LOVE, ONE STITCH AT A TIME ✿
+          Lets Yarn Over, Pull through and Repeat ✿
         </span>
       </div>
     </footer>

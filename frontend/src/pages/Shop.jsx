@@ -51,7 +51,7 @@ export default function Shop() {
             Handmade with love
           </span>
 
-          <h1>The collection</h1>
+          <h1>Pick your Favourites♡</h1>
 
           <div className="shop-divider" />
 

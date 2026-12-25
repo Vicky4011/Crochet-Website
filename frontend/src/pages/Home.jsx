@@ -427,7 +427,7 @@ export default function Home() {
             <p>
               I hope these little handmade pieces bring you even a fraction of
               the happiness they've brought me. After all, something made with
-              love deserves to be shared.❤️
+              love deserves to be shared. ♡
             </p>
 
             <div className="crochet-signature">
@@ -447,7 +447,7 @@ export default function Home() {
 
 
       {/* WHY CHOOSE HANDMADE */}
-
+      {/*
       <section className="crochet-section">
 
         <div className="crochet-section-heading" data-reveal="up">
@@ -482,6 +482,7 @@ export default function Home() {
         </div>
 
       </section>
+      */}
 
 
       {/* KIND WORDS */}
