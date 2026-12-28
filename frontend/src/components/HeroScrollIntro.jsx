@@ -60,18 +60,29 @@ export default function HeroScrollIntro({ children }) {
   const heroLayerRef = useRef(null)
   const hintRef = useRef(null)
 
-  const [reduced, setReduced] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
+  const [disabled, setDisabled] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(max-width: 768px)').matches
+    )
+  })
 
   useEffect(() => {
     const root = document.documentElement
 
-    if (reduced) {
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const mqMobile = window.matchMedia('(max-width: 768px)')
+    const syncDisabled = () => setDisabled(mqReduced.matches || mqMobile.matches)
+    mqReduced.addEventListener?.('change', syncDisabled)
+    mqMobile.addEventListener?.('change', syncDisabled)
+
+    if (disabled) {
       root.classList.remove('intro-active')
-      return
+      return () => {
+        mqReduced.removeEventListener?.('change', syncDisabled)
+        mqMobile.removeEventListener?.('change', syncDisabled)
+      }
     }
 
     const wrapper = wrapperRef.current
@@ -259,10 +270,6 @@ export default function HeroScrollIntro({ children }) {
       }
     }
 
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const onReducedChange = e => setReduced(e.matches)
-    mq.addEventListener?.('change', onReducedChange)
-
     updateTarget()
     currentProgress = targetProgress
     renderFrame(currentProgress)
@@ -274,10 +281,11 @@ export default function HeroScrollIntro({ children }) {
       root.classList.remove('intro-active')
       window.removeEventListener('scroll', scheduleTick)
       window.removeEventListener('resize', scheduleTick)
-      mq.removeEventListener?.('change', onReducedChange)
+      mqReduced.removeEventListener?.('change', syncDisabled)
+      mqMobile.removeEventListener?.('change', syncDisabled)
       if (rafId !== null) window.cancelAnimationFrame(rafId)
     }
-  }, [reduced])
+  }, [disabled])
 
   const skipIntro = () => {
     const wrapper = wrapperRef.current
@@ -286,7 +294,7 @@ export default function HeroScrollIntro({ children }) {
     window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' })
   }
 
-  if (reduced) {
+  if (disabled) {
     return children
   }
 
