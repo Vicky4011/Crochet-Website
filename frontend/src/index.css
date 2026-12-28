@@ -15,9 +15,460 @@
 ===================================== */
 
 .crochet-home {
-  overflow: hidden;
+  overflow-x: clip;
   background: #faf6ee;
   color: #332b29;
+}
+
+/* =====================================
+   HERO 3D PHOTO SCROLL INTRO
+===================================== */
+
+/* Hide footer while the homepage scroll intro is active */
+html.intro-active .crochet-footer {
+  display: none;
+}
+
+.hero-scroll-runway {
+  position: relative;
+  height: 400vh;
+  background: #faf6ee;
+}
+
+.hero-scroll-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  min-height: 540px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 22% 28%, #fdeee8 0%, transparent 52%),
+    radial-gradient(ellipse at 82% 72%, #f1ded8 0%, transparent 54%),
+    linear-gradient(135deg, #fffaf3 0%, #f6e7e1 100%);
+}
+
+.hero-intro-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-intro-texture {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(169, 104, 100, 0.08) 1px, transparent 1px);
+  background-size: 26px 26px;
+  opacity: 0.7;
+}
+
+.hero-intro-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(201, 130, 124, 0.22);
+  pointer-events: none;
+}
+
+.hero-intro-ring.ring-one {
+  width: min(50vw, 560px);
+  height: min(50vw, 560px);
+  top: -18%;
+  right: -10%;
+  border-color: rgba(137, 151, 123, 0.26);
+}
+
+.hero-intro-ring.ring-two {
+  width: min(38vw, 420px);
+  height: min(38vw, 420px);
+  bottom: -20%;
+  left: -8%;
+}
+
+.hero-scroll-gallery-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  will-change: opacity;
+}
+
+.hero-intro-dots,
+.hero-intro-orbs,
+.hero-intro-flowers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-intro-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.hero-intro-orb.orb-rose {
+  width: min(46vw, 520px);
+  height: min(46vw, 520px);
+  top: -10%;
+  left: -8%;
+  background: #f2c8c1;
+}
+
+.hero-intro-orb.orb-sage {
+  width: min(40vw, 460px);
+  height: min(40vw, 460px);
+  bottom: -14%;
+  right: -6%;
+  background: #d9e2cf;
+}
+
+.hero-intro-orb.orb-peach {
+  width: min(34vw, 380px);
+  height: min(34vw, 380px);
+  top: 28%;
+  right: 18%;
+  background: #f5dfcb;
+  opacity: 0.45;
+}
+
+.hero-intro-orb.orb-lavender {
+  width: min(32vw, 360px);
+  height: min(32vw, 360px);
+  bottom: 8%;
+  left: 22%;
+  background: #e6dcef;
+  opacity: 0.42;
+}
+
+.hero-intro-stitch-frame {
+  position: absolute;
+  inset: 18px;
+  border: 1.5px dashed rgba(201, 130, 124, 0.28);
+  border-radius: 22px;
+  pointer-events: none;
+}
+
+.hero-intro-yarn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-intro-flower {
+  position: absolute;
+  opacity: 0.58;
+  line-height: 1;
+  will-change: transform;
+  user-select: none;
+}
+
+.hero-intro-dot {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.6;
+  will-change: transform;
+}
+
+.hero-intro-cards {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.hero-intro-welcome {
+  position: absolute;
+  z-index: 150;
+  width: min(90vw, 490px);
+  padding: 10px;
+  border-radius: 32px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 249, 242, 0.78) 55%,
+    rgba(249, 234, 229, 0.82) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 28px 65px rgba(88, 70, 61, 0.14),
+    0 6px 20px rgba(201, 130, 124, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.hero-intro-welcome-inner {
+  padding: 34px 36px 30px;
+  border-radius: 24px;
+  border: 1.5px dashed rgba(201, 130, 124, 0.36);
+  text-align: center;
+}
+
+.hero-intro-crest {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff4ef, #f7dfda);
+  border: 1.5px dashed #c9827c;
+  color: #c9827c;
+  box-shadow: 0 8px 20px rgba(201, 130, 124, 0.22);
+}
+
+.hero-intro-welcome-kicker {
+  display: block;
+  color: #b4746d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3.4px;
+  text-transform: uppercase;
+}
+
+.hero-intro-welcome-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(34px, 5vw, 54px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 10px 0 8px;
+  background: linear-gradient(135deg, #3c2f2c 10%, #7d4a45 55%, #b86c66 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-intro-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 12px auto 10px;
+  max-width: 220px;
+}
+
+.hero-intro-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 130, 124, 0.6), transparent);
+}
+
+.hero-intro-divider-icon {
+  font-style: normal;
+  font-size: 15px;
+  color: #89977b;
+}
+
+.hero-intro-welcome-sub {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 500;
+  color: #6b5b55;
+  margin: 0;
+}
+
+.hero-intro-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.hero-intro-pills span {
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid rgba(201, 130, 124, 0.28);
+  color: #7c6860;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.hero-intro-card {
+  position: absolute;
+  width: clamp(190px, 21vw, 290px);
+  aspect-ratio: 4 / 5;
+  padding: 9px;
+  border-radius: 20px;
+  background: #fffdf8;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 24px 54px rgba(88, 70, 61, 0.22),
+    0 4px 14px rgba(88, 70, 61, 0.08);
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+.hero-intro-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 13px;
+  display: block;
+}
+
+.hero-scroll-hero-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.hero-scroll-hero-layer > .crochet-hero {
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  background: transparent;
+}
+
+.hero-scroll-hero-layer > .crochet-hero::after {
+  display: none;
+}
+
+.hero-scroll-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 5%;
+  z-index: 200;
+  transition: opacity 0.25s ease;
+}
+
+.hero-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.92);
+  border: 1px solid #e9ded0;
+  box-shadow: 0 8px 22px rgba(88, 70, 61, 0.12);
+  color: #6b5e58;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.hero-scroll-cue-icon {
+  color: #c9827c;
+  animation: cue-bounce 1.6s ease-in-out infinite;
+}
+
+@keyframes cue-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+.hero-scroll-skip {
+  position: absolute;
+  right: 4%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid #e9ded0;
+  color: #7c6d64;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.hero-scroll-skip:hover {
+  background: #fffdf8;
+  color: #332b29;
+}
+
+@media (max-width: 700px) {
+  .hero-scroll-runway {
+    height: 320vh;
+  }
+
+  .hero-intro-welcome {
+    width: min(88vw, 340px);
+    padding: 8px;
+    border-radius: 24px;
+  }
+
+  .hero-intro-welcome-inner {
+    padding: 24px 18px 20px;
+    border-radius: 18px;
+  }
+
+  .hero-intro-crest {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 10px;
+  }
+
+  .hero-intro-pills {
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .hero-intro-pills span {
+    padding: 4px 10px;
+    font-size: 9px;
+  }
+
+  .hero-intro-card {
+    width: clamp(148px, 42vw, 200px);
+    padding: 6px;
+    border-radius: 15px;
+  }
+
+  .hero-intro-card img {
+    border-radius: 10px;
+  }
+
+  .hero-scroll-hero-layer {
+    overflow-y: auto;
+  }
+
+  .hero-scroll-controls {
+    bottom: 20px;
+    justify-content: space-between;
+  }
+
+  .hero-scroll-skip {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-cue-icon {
+    animation: none;
+  }
 }
 
 .crochet-hero {

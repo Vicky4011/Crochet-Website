@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 
 import Art from '../components/Art'
+import HeroScrollIntro from '../components/HeroScrollIntro'
 import ProductCard from '../components/ProductCard'
 import { Loading, ErrorBox } from '../components/ui'
 import { useStore } from '../context/StoreContext'
@@ -163,8 +164,9 @@ export default function Home() {
   return (
     <div className="crochet-home">
 
-      {/* HERO */}
+      {/* HERO WITH SCROLL-SCRUBBED INTRO */}
 
+      <HeroScrollIntro>
       <section className="crochet-hero" id="home">
         <div className="crochet-hero-inner">
 
@@ -236,6 +238,7 @@ export default function Home() {
 
         </div>
       </section>
+      </HeroScrollIntro>
 
 
       {/* TRUST STRIP */}
