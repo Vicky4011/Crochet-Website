@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Heart, Eye, EyeOff } from 'lucide-react'
 import { useStore } from '../../context/StoreContext'
+import useTitle from '../../hooks/useTitle'
 
 export default function Login() {
+  useTitle('Admin sign in | Crochet By Balki')
   const { admin, login, settings } = useStore()
   const nav = useNavigate()
 

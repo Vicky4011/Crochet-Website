@@ -42,7 +42,6 @@ export default function Art({
       alt={label || 'Crochet product'}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      fetchPriority={eager ? 'high' : 'auto'}
       className={`block object-cover ${className}`}
     />
   ) : (

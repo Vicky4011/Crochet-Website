@@ -429,7 +429,6 @@ export default function HeroScrollIntro({ children }) {
                   alt={card.alt}
                   loading="eager"
                   decoding="async"
-                  fetchPriority={i < 2 ? 'high' : 'auto'}
                 />
               </div>
             ))}

@@ -215,7 +215,6 @@ export default function Home() {
                   height="900"
                   loading="eager"
                   decoding="async"
-                  fetchPriority="high"
                 />
               ) : (
                 <div className="crochet-placeholder">
@@ -263,6 +262,12 @@ export default function Home() {
         </div>
 
         <div className="crochet-category-carousel">
+          {loading ? (
+            <Loading />
+          ) : error ? (
+            <ErrorBox msg={error} retry={reload} />
+          ) : (
+            <>
           <div
             ref={categoryScrollRef}
             className="crochet-category-grid"
@@ -307,6 +312,8 @@ export default function Home() {
               className="absolute right-2 top-[68px] z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[#e9ded0] bg-[#fffdf8]/95 text-[#504540] shadow-md backdrop-blur-sm transition hover:bg-white sm:right-3 sm:top-[95px] sm:h-11 sm:w-11">
               <ChevronRight size={21} />
             </button>
+          )}
+            </>
           )}
         </div>
 

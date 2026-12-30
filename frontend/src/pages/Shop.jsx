@@ -39,7 +39,7 @@ export default function Shop() {
   }, [products, category, sort])
 
   return (
-    <main className="shop-page">
+    <div className="shop-page">
 
       <div className="shop-container">
 
@@ -167,6 +167,6 @@ export default function Shop() {
 
       </div>
 
-    </main>
+    </div>
   )
 }
