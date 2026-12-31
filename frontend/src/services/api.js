@@ -220,6 +220,12 @@ function productFromApi(product) {
 // Settings formatting
 // --------------------------------------
 
+function normalizeIntroArray(arr) {
+  const list = Array.isArray(arr) ? arr.slice(0, 6) : []
+  while (list.length < 6) list.push(null)
+  return list
+}
+
 function settingsFromApi(settings) {
   return {
     businessName:
@@ -242,6 +248,14 @@ function settingsFromApi(settings) {
 
     aboutImageUrl: settings.aboutImageUrl ??
       settings.about_image_url ?? null,
+
+    introImageIds: normalizeIntroArray(
+      settings.introImageIds ?? settings.intro_image_ids
+    ),
+
+    introImageUrls: normalizeIntroArray(
+      settings.introImageUrls ?? settings.intro_image_urls
+    ),
   }
 }
 
@@ -499,6 +513,10 @@ export async function updateSettings(settings) {
     aboutImageId: settings.aboutImageId
       ? Number(settings.aboutImageId)
       : null,
+
+    introImageIds: normalizeIntroArray(settings.introImageIds).map(id =>
+      id ? Number(id) : null
+    ),
   }
 
   return settingsFromApi(

@@ -3,6 +3,15 @@ import { useStore } from '../../context/StoreContext'
 import { Loading } from '../../components/ui'
 import useTitle from '../../hooks/useTitle'
 
+const DEFAULT_INTRO_IMAGES = [
+  '/intro/tulips.jpg',
+  '/intro/lingam.jpg',
+  '/intro/heart.jpg',
+  '/intro/elephant.jpg',
+  '/intro/spiderman.jpg',
+  '/intro/bouquet.jpg'
+]
+
 export default function Settings() {
   useTitle('Settings | Admin')
 
@@ -41,6 +50,11 @@ export default function Settings() {
       )
     }
 
+    const introImageIds = Array.from({ length: 6 }, (_, i) => {
+      const id = v.introImageIds?.[i]
+      return id ? Number(id) : null
+    })
+
     setSaving(true)
 
     try {
@@ -52,7 +66,8 @@ export default function Settings() {
           : null,
         aboutImageId: v.aboutImageId
           ? Number(v.aboutImageId)
-          : null
+          : null,
+        introImageIds
       })
 
       setForm(null)
@@ -185,6 +200,84 @@ export default function Settings() {
               automatically.
             </p>
           )}
+        </section>
+
+        {/* Homepage scroll intro animation images */}
+        <section>
+          <h2 className="mb-2 text-xl">
+            Scroll animation images (6 slots)
+          </h2>
+
+          <p className="mb-4 text-sm text-ink/60">
+            Choose the 6 product photos that fly across the screen during the
+            opening scroll animation on desktop. Leave any slot on default to
+            keep its built-in photo.
+          </p>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }, (_, idx) => {
+              const currentId = v.introImageIds?.[idx] || ''
+              const selected = getImage(currentId)
+              const previewUrl = selected?.url || DEFAULT_INTRO_IMAGES[idx]
+
+              return (
+                <div
+                  key={idx}
+                  className="rounded-2xl border border-beige bg-card p-3.5"
+                >
+                  <label
+                    htmlFor={`intro-img-${idx}`}
+                    className="block text-sm font-medium text-ink"
+                  >
+                    Slide {idx + 1}
+                    {idx === 0 && (
+                      <span className="ml-1.5 text-xs font-normal text-ink/50">
+                        (Opening left)
+                      </span>
+                    )}
+                    {idx === 1 && (
+                      <span className="ml-1.5 text-xs font-normal text-ink/50">
+                        (Opening right)
+                      </span>
+                    )}
+                  </label>
+
+                  <select
+                    id={`intro-img-${idx}`}
+                    name={`introImage${idx + 1}`}
+                    className="input mt-2 text-xs"
+                    value={currentId}
+                    onChange={e => {
+                      const nextIds = Array.from({ length: 6 }, (_, i) =>
+                        v.introImageIds?.[i] ?? null
+                      )
+                      nextIds[idx] = e.target.value ? Number(e.target.value) : null
+                      setForm({
+                        ...v,
+                        introImageIds: nextIds
+                      })
+                    }}
+                  >
+                    <option value="">Use default image</option>
+
+                    {allImages.map(image => (
+                      <option key={image.id} value={image.id}>
+                        {image.productName} — #{image.id}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="mt-3 aspect-[4/5] overflow-hidden rounded-xl bg-beige">
+                    <img
+                      src={previewUrl}
+                      alt={`Scroll intro slide ${idx + 1}`}
+                      className="size-full object-cover"
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </section>
 
         {/* Featured products */}

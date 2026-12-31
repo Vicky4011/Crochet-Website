@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Heart, Menu, X, Plus } from 'lucide-react'
+import { Menu, X, Plus } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
 import HeaderSearch from './HeaderSearch'
 
@@ -64,7 +64,7 @@ export default function Navbar() {
 
         <Link to="/" className="crochet-brand" onClick={closeAll}>
           <span className="crochet-brand-icon">
-            <Heart size={19} fill="currentColor" />
+            <img src="/logo.jpg" alt="" className="crochet-brand-logo" />
           </span>
 
           <span>

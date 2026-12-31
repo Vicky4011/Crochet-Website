@@ -105,3 +105,10 @@ class SiteSettings(Base):
         Integer,
         nullable=True
     )
+
+    # Up to 6 selected ProductImage IDs (or null for default) for the homepage scroll intro.
+    intro_image_ids: Mapped[list] = mapped_column(
+        JSON,
+        default=list,
+        nullable=False
+    )

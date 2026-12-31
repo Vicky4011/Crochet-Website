@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { Heart, Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { useStore } from '../../context/StoreContext'
 import useTitle from '../../hooks/useTitle'
 
@@ -38,8 +38,8 @@ export default function Login() {
         onSubmit={submit}
         className="w-full max-w-sm space-y-4 rounded-3xl bg-card p-8 text-center"
       >
-        <span className="mx-auto grid size-10 place-items-center rounded-full bg-sage text-white">
-          <Heart size={18} fill="currentColor" />
+        <span className="mx-auto grid size-14 place-items-center overflow-hidden rounded-full border border-dashed border-[#c9827c] bg-[#fdf6f0] p-1">
+          <img src="/logo.jpg" alt="" className="size-full rounded-full object-contain" />
         </span>
 
         <h1 className="text-2xl">Admin sign in</h1>

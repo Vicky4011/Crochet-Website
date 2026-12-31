@@ -94,6 +94,12 @@ class SettingsIn(BaseModel):
         alias="aboutImageId"
     )
 
+    intro_image_ids: list[int | None] = Field(
+        default_factory=list,
+        alias="introImageIds",
+        max_length=6
+    )
+
 
 class SettingsOut(SettingsIn):
     homepage_image_url: str | None = Field(
@@ -104,6 +110,11 @@ class SettingsOut(SettingsIn):
     about_image_url: str | None = Field(
         default=None,
         alias="aboutImageUrl"
+    )
+
+    intro_image_urls: list[str | None] = Field(
+        default_factory=list,
+        alias="introImageUrls"
     )
 
 class CloudinaryImageIn(BaseModel):

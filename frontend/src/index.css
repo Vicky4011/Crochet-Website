@@ -24,23 +24,30 @@
    HERO 3D PHOTO SCROLL INTRO
 ===================================== */
 
-/* Hide footer while the homepage scroll intro is active */
+/* Keep the scrollbar visible (no pop-in or layout shift) while the intro locks scroll */
+html {
+  scrollbar-gutter: stable;
+}
+
+html.intro-active {
+  overflow-y: scroll;
+}
+
 html.intro-active .crochet-footer {
   display: none;
 }
 
 .hero-scroll-runway {
   position: relative;
-  height: 400vh;
+  height: calc(100svh - 80px);
+  min-height: 500px;
   background: #faf6ee;
 }
 
 .hero-scroll-stage {
-  position: sticky;
-  top: 0;
+  position: relative;
   width: 100%;
-  height: calc(100svh - 80px);
-  min-height: 500px;
+  height: 100%;
   overflow: hidden;
   background:
     radial-gradient(ellipse at 22% 28%, #fdeee8 0%, transparent 52%),
@@ -190,6 +197,7 @@ html.intro-active .crochet-footer {
   position: absolute;
   z-index: 150;
   width: min(90vw, 490px);
+  margin-top: -12px;
   padding: 10px;
   border-radius: 32px;
   background: linear-gradient(
@@ -210,23 +218,31 @@ html.intro-active .crochet-footer {
 }
 
 .hero-intro-welcome-inner {
-  padding: 34px 36px 30px;
+  padding: 26px 34px 24px;
   border-radius: 24px;
   border: 1.5px dashed rgba(201, 130, 124, 0.36);
   text-align: center;
 }
 
 .hero-intro-crest {
-  width: 48px;
-  height: 48px;
+  width: 54px;
+  height: 54px;
   margin: 0 auto 14px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(145deg, #fff4ef, #f7dfda);
+  overflow: hidden;
+  padding: 4px;
+  background: #fdf6f0;
   border: 1.5px dashed #c9827c;
-  color: #c9827c;
   box-shadow: 0 8px 20px rgba(201, 130, 124, 0.22);
+}
+
+.hero-intro-crest-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
 }
 
 .hero-intro-welcome-kicker {
@@ -338,10 +354,18 @@ html.intro-active .crochet-footer {
 
 .hero-scroll-hero-layer > .crochet-hero {
   width: 100%;
-  min-height: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
+  justify-content: center;
+  padding: 36px 7%;
   background: transparent;
+}
+
+.hero-scroll-hero-layer > .crochet-hero > .crochet-hero-inner {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
 }
 
 .hero-scroll-hero-layer > .crochet-hero::after {
@@ -411,7 +435,7 @@ html.intro-active .crochet-footer {
 
 @media (max-width: 700px) {
   .hero-scroll-runway {
-    height: 320vh;
+    height: auto;
   }
 
   .hero-intro-welcome {
@@ -1138,14 +1162,22 @@ html.intro-active .crochet-footer {
 }
 
 .crochet-brand-icon {
-  width: 43px;
-  height: 43px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
+  overflow: hidden;
+  padding: 3px;
   border: 1px dashed #c9827c;
   border-radius: 50%;
-  color: #c9827c;
-  background: #fff4ef;
+  background: #fdf6f0;
+}
+
+.crochet-brand-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
 }
 
 .crochet-brand strong {

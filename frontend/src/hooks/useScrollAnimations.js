@@ -82,7 +82,7 @@ export default function useScrollAnimations(routeKey) {
         const height = header.offsetHeight || 80
         const delta = scrollY - lastScrollY
 
-        if (scrollY <= 80 || shouldKeepHeaderVisible()) {
+        if (scrollY <= 80 || root.classList.contains('intro-active') || shouldKeepHeaderVisible()) {
           headerOffset = 0
         } else {
           // Gently track scroll delta (slightly eased) for ultra-smooth glide in both directions

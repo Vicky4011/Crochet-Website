@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Heart } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
+import { useStore } from '../context/StoreContext'
+import { optimizeImage } from '../utils/img'
 
 const INTRO_CARDS = [
   { src: '/intro/tulips.jpg', alt: 'Handmade crochet blue and white tulips', lane: -1, rot: -4, yShift: -4, showcaseX: -41, showcaseY: 2, showcaseRot: -5 },
@@ -43,12 +45,14 @@ const easeOutCubic = t => 1 - Math.pow(1 - t, 3)
 const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
 /**
- * High-resolution, GPU-accelerated 3D photo-card scroll fly-through using the
- * user's original crochet photos. Scrubs smoothly on scroll down & back up,
- * keeps the footer hidden until the animation finishes, and parts gracefully
- * to reveal the real interactive hero section.
+ * Locked full-viewport 3D photo-card scroll intro using the user's original
+ * high-resolution crochet photos. Intercepts wheel/keyboard scroll right in
+ * place so the page stays pixel-locked until the entire animation completes,
+ * then unlocks natural page scrolling seamlessly.
  */
 export default function HeroScrollIntro({ children }) {
+  const { settings } = useStore()
+  const introUrls = settings?.introImageUrls || []
   const wrapperRef = useRef(null)
   const cardRefs = useRef([])
   const dotRefs = useRef([])
@@ -59,6 +63,8 @@ export default function HeroScrollIntro({ children }) {
   const galleryLayerRef = useRef(null)
   const heroLayerRef = useRef(null)
   const hintRef = useRef(null)
+  const targetRef = useRef(0)
+  const scheduleRef = useRef(null)
 
   const [disabled, setDisabled] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -92,15 +98,13 @@ export default function HeroScrollIntro({ children }) {
     let currentProgress = 0
     let rafId = null
 
-    const updateTarget = () => {
-      const rect = wrapper.getBoundingClientRect()
-      const scrollable = Math.max(1, wrapper.offsetHeight - window.innerHeight)
-      targetProgress = clamp01(-rect.top / scrollable)
-    }
+    // Total virtual scroll pixels needed to play through the entire intro smoothly
+    const TOTAL_SCROLL_PX = 2200
 
     const renderFrame = p => {
-      // Hide footer while scrolling through the intro animation
-      root.classList.toggle('intro-active', p < 0.96)
+      // Hide footer and lock header pinned while intro animation is still in progress
+      const active = p < 0.995
+      root.classList.toggle('intro-active', active)
 
       const isMobile = window.innerWidth <= 700
       const count = INTRO_CARDS.length
@@ -230,13 +234,16 @@ export default function HeroScrollIntro({ children }) {
         galleryLayerRef.current.style.visibility = galleryFade < 0.01 ? 'hidden' : 'visible'
       }
 
-      // Hero blooms crisply into center RIGHT as cards begin to part (zero blank gap!)
+      // Hero blooms crisply into center RIGHT inside the exact same living background
       if (heroLayerRef.current) {
         const heroRaw = clamp01((p - 0.78) / 0.17)
         const heroT = easeOutCubic(heroRaw)
         heroLayerRef.current.style.opacity = heroT.toFixed(3)
         heroLayerRef.current.style.pointerEvents = heroT > 0.45 ? 'auto' : 'none'
-        heroLayerRef.current.style.transform = `translate3d(0, ${((1 - heroT) * 24).toFixed(1)}px, 0) scale(${lerp(0.975, 1, heroT).toFixed(4)})`
+        heroLayerRef.current.style.transform =
+          heroT >= 0.995
+            ? 'none'
+            : `translate3d(0, ${((1 - heroT) * 24).toFixed(1)}px, 0) scale(${lerp(0.975, 1, heroT).toFixed(4)})`
       }
 
       if (hintRef.current) {
@@ -247,6 +254,7 @@ export default function HeroScrollIntro({ children }) {
     }
 
     const tick = () => {
+      targetProgress = targetRef.current
       const diff = targetProgress - currentProgress
       if (Math.abs(diff) > 0.0005) {
         currentProgress += diff * 0.11
@@ -264,23 +272,90 @@ export default function HeroScrollIntro({ children }) {
     }
 
     const scheduleTick = () => {
-      updateTarget()
       if (rafId === null) {
         rafId = window.requestAnimationFrame(tick)
       }
     }
+    scheduleRef.current = scheduleTick
 
-    updateTarget()
-    currentProgress = targetProgress
-    renderFrame(currentProgress)
+    const stepProgress = deltaPx => {
+      targetRef.current = clamp01(targetRef.current + deltaPx / TOTAL_SCROLL_PX)
+      targetProgress = targetRef.current
+      scheduleTick()
+    }
 
-    window.addEventListener('scroll', scheduleTick, { passive: true })
-    window.addEventListener('resize', scheduleTick, { passive: true })
+    // Ignore wheel events while typing inside an input or scrolling inside an open header menu/panel
+    const isScrollableOverlay = target => {
+      if (!(target instanceof Element)) return false
+      return Boolean(
+        target.closest('.hs-panel') ||
+        target.closest('.crochet-dropdown-menu') ||
+        target.closest('input, textarea, select')
+      )
+    }
+
+    const onWheel = e => {
+      if (isScrollableOverlay(e.target)) return
+      const atTop = (window.scrollY || 0) <= 2
+
+      // Scrolling down while intro is not yet finished -> lock page & advance animation
+      if (e.deltaY > 0 && targetRef.current < 1) {
+        e.preventDefault()
+        if (!atTop) window.scrollTo({ top: 0, behavior: 'instant' })
+        stepProgress(e.deltaY)
+        return
+      }
+
+      // Scrolling up while at the top of the page -> reverse animation back toward welcome card
+      if (e.deltaY < 0 && atTop && targetRef.current > 0) {
+        e.preventDefault()
+        stepProgress(e.deltaY)
+      }
+    }
+
+    const onKeyDown = e => {
+      if (isScrollableOverlay(e.target)) return
+      const atTop = (window.scrollY || 0) <= 2
+      const downKeys = ['ArrowDown', 'PageDown', ' ', 'Spacebar']
+      const upKeys = ['ArrowUp', 'PageUp']
+
+      if (downKeys.includes(e.key) && targetRef.current < 1) {
+        e.preventDefault()
+        if (!atTop) window.scrollTo({ top: 0, behavior: 'instant' })
+        stepProgress(e.key === 'ArrowDown' ? 140 : 320)
+      } else if (upKeys.includes(e.key) && atTop && targetRef.current > 0) {
+        e.preventDefault()
+        stepProgress(e.key === 'ArrowUp' ? -140 : -320)
+      }
+    }
+
+    const onResize = () => renderFrame(currentProgress)
+
+    // If the user drags the scrollbar directly while intro isn't finished, hold at top
+    const onNativeScroll = () => {
+      if (targetRef.current < 1 && (window.scrollY || 0) > 0) {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
+    }
+
+    // Always start cleanly at the welcome card (p = 0)
+    targetRef.current = 0
+    targetProgress = 0
+    currentProgress = 0
+    renderFrame(0)
+
+    window.addEventListener('wheel', onWheel, { passive: false })
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('scroll', onNativeScroll, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
 
     return () => {
       root.classList.remove('intro-active')
-      window.removeEventListener('scroll', scheduleTick)
-      window.removeEventListener('resize', scheduleTick)
+      scheduleRef.current = null
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('scroll', onNativeScroll)
+      window.removeEventListener('resize', onResize)
       mqReduced.removeEventListener?.('change', syncDisabled)
       mqMobile.removeEventListener?.('change', syncDisabled)
       if (rafId !== null) window.cancelAnimationFrame(rafId)
@@ -288,10 +363,8 @@ export default function HeroScrollIntro({ children }) {
   }, [disabled])
 
   const skipIntro = () => {
-    const wrapper = wrapperRef.current
-    if (!wrapper) return
-    const targetTop = wrapper.offsetTop + wrapper.offsetHeight - window.innerHeight
-    window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' })
+    targetRef.current = 1
+    scheduleRef.current?.()
   }
 
   if (disabled) {
@@ -387,7 +460,7 @@ export default function HeroScrollIntro({ children }) {
           <div ref={introTitleRef} className="hero-intro-welcome">
             <div className="hero-intro-welcome-inner">
               <div className="hero-intro-crest" aria-hidden="true">
-                <Heart size={18} fill="currentColor" />
+                <img src="/logo.jpg" alt="" className="hero-intro-crest-logo" />
               </div>
 
               <span className="hero-intro-welcome-kicker">
@@ -418,20 +491,24 @@ export default function HeroScrollIntro({ children }) {
           </div>
 
           <div className="hero-intro-cards">
-            {INTRO_CARDS.map((card, i) => (
-              <div
-                key={card.src}
-                ref={el => { cardRefs.current[i] = el }}
-                className="hero-intro-card"
-              >
-                <img
-                  src={card.src}
-                  alt={card.alt}
-                  loading="eager"
-                  decoding="async"
-                />
-              </div>
-            ))}
+            {INTRO_CARDS.map((card, i) => {
+              const customUrl = introUrls[i]
+              const src = customUrl ? optimizeImage(customUrl, 900) : card.src
+              return (
+                <div
+                  key={`${card.src}-${i}`}
+                  ref={el => { cardRefs.current[i] = el }}
+                  className="hero-intro-card"
+                >
+                  <img
+                    src={src}
+                    alt={card.alt}
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+              )
+            })}
           </div>
         </div>
 
