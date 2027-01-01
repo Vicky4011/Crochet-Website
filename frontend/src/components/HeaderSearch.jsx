@@ -138,23 +138,23 @@ export default function HeaderSearch({ onOpen }) {
         className={`hs-bar${open ? ' open' : ''}`}
         onSubmit={onSubmit}
       >
-        <div className="hs-field">
-          <Search size={19} className="hs-field-icon" />
+        <div className="hs-unified">
+          <div className="hs-field">
+            <Search size={19} className="hs-field-icon" />
 
-          <input
-            ref={inputRef}
-            id="header-search-input"
-            name="q"
-            type="search"
-            value={q}
-            onChange={e => setQ(e.target.value)}
-            placeholder="Search bags, flowers, toys..."
-            aria-label="Search products"
-            autoComplete="off"
-            enterKeyHint="search"
-          />
+            <input
+              ref={inputRef}
+              id="header-search-input"
+              name="q"
+              type="search"
+              value={q}
+              onChange={e => setQ(e.target.value)}
+              placeholder="Search bags, flowers, toys..."
+              aria-label="Search products"
+              autoComplete="off"
+              enterKeyHint="search"
+            />
 
-          {open && (
             <button
               type="button"
               className="hs-icon-btn hs-bar-close"
@@ -163,77 +163,80 @@ export default function HeaderSearch({ onOpen }) {
             >
               <X size={20} />
             </button>
-          )}
+          </div>
+
+          <div
+            className="hs-panel"
+            role="region"
+            aria-label="Search results"
+            aria-hidden={!open}
+          >
+            {!key && (
+              <>
+                <p className="hs-title">Popular</p>
+                <div className="hs-chips">
+                  {categories.map(name => (
+                    <button
+                      key={name}
+                      type="button"
+                      tabIndex={open ? 0 : -1}
+                      onClick={() => {
+                        setQ(name)
+                        inputRef.current?.focus()
+                      }}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {key && loading && <p className="hs-none">Loading…</p>}
+
+            {key && !loading && results.length === 0 && (
+              <p className="hs-none">
+                No pieces match “{q.trim()}”. Try another word.
+              </p>
+            )}
+
+            {key && results.length > 0 && (
+              <>
+                <p className="hs-title">Products</p>
+                <ul className="hs-list">
+                  {results.map(p => (
+                    <li key={p.id}>
+                      <Link
+                        to={`/product/${p.id}`}
+                        className="hs-result"
+                        onClick={() => close(false)}
+                      >
+                        <span className="hs-thumb">
+                          <Art
+                            {...(p.art || {})}
+                            images={p.images}
+                            k={0}
+                            w={120}
+                            label={p.name}
+                            className="size-full"
+                          />
+                        </span>
+
+                        <span className="hs-name">
+                          <Hit text={p.name} term={term} />
+                          <small>{p.category}</small>
+                        </span>
+
+                        <span className="hs-price">{inr(p.price)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
         </div>
       </form>
-
-      {open && (
-        <div className="hs-panel" role="region" aria-label="Search results">
-          {!key && (
-            <>
-              <p className="hs-title">Popular</p>
-              <div className="hs-chips">
-                {categories.map(name => (
-                  <button
-                    key={name}
-                    type="button"
-                    onClick={() => {
-                      setQ(name)
-                      inputRef.current?.focus()
-                    }}
-                  >
-                    {name}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {key && loading && <p className="hs-none">Loading…</p>}
-
-          {key && !loading && results.length === 0 && (
-            <p className="hs-none">
-              No pieces match “{q.trim()}”. Try another word.
-            </p>
-          )}
-
-          {key && results.length > 0 && (
-            <>
-              <p className="hs-title">Products</p>
-              <ul className="hs-list">
-                {results.map(p => (
-                  <li key={p.id}>
-                    <Link
-                      to={`/product/${p.id}`}
-                      className="hs-result"
-                      onClick={() => close(false)}
-                    >
-                      <span className="hs-thumb">
-                        <Art
-                          {...(p.art || {})}
-                          images={p.images}
-                          k={0}
-                          w={120}
-                          label={p.name}
-                          className="size-full"
-                        />
-                      </span>
-
-                      <span className="hs-name">
-                        <Hit text={p.name} term={term} />
-                        <small>{p.category}</small>
-                      </span>
-
-                      <span className="hs-price">{inr(p.price)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-
-        </div>
-      )}
     </div>
   )
 }

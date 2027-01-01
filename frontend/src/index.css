@@ -1780,7 +1780,7 @@ img {
 .hs-chips button:focus-visible,
 .hs-result:focus-visible { outline: 3px solid #c9827c; outline-offset: 2px; }
 
-/* The bar grows out from the right over the header links, keeping the brand visible. */
+/* The bar grows out from the right over the header links, keeping the brand & glass visible. */
 .hs-bar {
   position: absolute;
   inset: 0;
@@ -1788,7 +1788,7 @@ img {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  background: rgba(255, 253, 248, 0.96);
+  background: transparent;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1796,22 +1796,49 @@ img {
 }
 .hs-bar.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .2s; }
 
+/* Fade out nav links while desktop search is open so the frosted glass shows cleanly */
+@media (min-width: 601px) {
+  .crochet-header-tools .crochet-nav,
+  .crochet-header-tools .hs-open {
+    transition: opacity .2s ease;
+  }
+  .crochet-header-tools:has(.hs-bar.open) .crochet-nav,
+  .crochet-header-tools:has(.hs-bar.open) .hs-open {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Single unified GPU layer for both input field and dropdown results */
+.hs-unified {
+  position: relative;
+  width: min(640px, 100%);
+  transform-origin: top right;
+  transform: translate3d(0, -10px, 0) scale(0.96);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: transform .34s cubic-bezier(.16, 1, .3, 1), opacity .28s ease;
+}
+.hs-bar.open .hs-unified {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
 .hs-field {
   display: flex;
   align-items: center;
   gap: 10px;
   height: 46px;
-  width: 46px;
+  width: 100%;
   padding: 0 0 0 15px;
   overflow: hidden;
-  border: 1px solid #e7d9c8;
-  border-radius: 30px;
-  background: #f3eadc;
+  border: 1px solid #c9827c;
+  border-bottom-color: #efe4d7;
+  border-radius: 20px 20px 0 0;
+  background: #fffdf8;
   color: #9b8d83;
-  transition: width .35s cubic-bezier(.2, .8, .2, 1);
 }
-.hs-bar.open .hs-field { width: min(640px, 100%); }
-.hs-field:focus-within { border-color: #c9827c; box-shadow: 0 0 0 3px #c9827c18; }
+.hs-field:focus-within { border-color: #c9827c; box-shadow: none; }
 .hs-field-icon { flex: none; }
 .hs-field input {
   flex: 1;
@@ -1836,15 +1863,15 @@ img {
 }
 .hs-icon-btn:hover { background: #e9ded0; color: #a96864; }
 
-/* Results card under the bar */
+/* Results card flush inside the exact same animated container */
 .hs-panel {
   position: absolute;
   top: 100%;
+  left: 0;
   right: 0;
   z-index: 85;
-  width: min(640px, 100%);
-  min-width: min(360px, 88vw);
-  padding: 14px 16px 12px;
+  width: 100%;
+  padding: 14px 16px 14px;
   max-height: min(62vh, 520px);
   overflow-y: auto;
   overflow-x: hidden;
@@ -1852,9 +1879,9 @@ img {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   background: #fffdf8;
-  border: 1px solid #e9ded0;
+  border: 1px solid #c9827c;
   border-top: 0;
-  border-radius: 0 0 18px 18px;
+  border-radius: 0 0 20px 20px;
   box-shadow: 0 20px 38px rgba(87, 70, 59, 0.16);
 }
 .hs-panel::-webkit-scrollbar { width: 5px; }
@@ -1904,18 +1931,25 @@ img {
     right: 0;
     height: 64px;
     padding: 0 5%;
+    background: #fffdf8;
     border-top: 1px solid #e9ded0;
     border-bottom: 1px solid #e9ded0;
     box-shadow: 0 10px 20px #57463b10;
   }
-  .hs-bar.open .hs-field { width: 100%; padding-right: 15px; }
+  .hs-unified { width: 100%; }
+  .hs-bar.open .hs-field {
+    width: 100%;
+    padding-right: 15px;
+    border-radius: 20px 20px 0 0;
+    border-bottom-color: #efe4d7;
+  }
   .hs-bar-close { display: none; }
   .hs-panel {
-    top: calc(100% + 64px);
-    left: 5%;
-    right: 5%;
-    width: auto;
-    min-width: 0;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    width: 100%;
+    border-color: #e9ded0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

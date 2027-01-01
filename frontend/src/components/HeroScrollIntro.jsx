@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
 import { optimizeImage } from '../utils/img'
@@ -52,6 +53,7 @@ const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
  */
 export default function HeroScrollIntro({ children }) {
   const { settings } = useStore()
+  const { hash } = useLocation()
   const introUrls = settings?.introImageUrls || []
   const wrapperRef = useRef(null)
   const cardRefs = useRef([])
@@ -65,6 +67,7 @@ export default function HeroScrollIntro({ children }) {
   const hintRef = useRef(null)
   const targetRef = useRef(0)
   const scheduleRef = useRef(null)
+  const completeIntroRef = useRef(null)
 
   const [disabled, setDisabled] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -329,6 +332,18 @@ export default function HeroScrollIntro({ children }) {
       }
     }
 
+    const completeIntro = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId)
+        rafId = null
+      }
+      targetRef.current = 1
+      targetProgress = 1
+      currentProgress = 1
+      renderFrame(1)
+    }
+    completeIntroRef.current = completeIntro
+
     const onResize = () => renderFrame(currentProgress)
 
     // If the user drags the scrollbar directly while intro isn't finished, hold at top
@@ -338,11 +353,12 @@ export default function HeroScrollIntro({ children }) {
       }
     }
 
-    // Always start cleanly at the welcome card (p = 0)
-    targetRef.current = 0
-    targetProgress = 0
-    currentProgress = 0
-    renderFrame(0)
+    // Always start cleanly at the welcome card (p = 0) unless navigating directly to a section hash
+    const startAtEnd = Boolean(window.location.hash)
+    targetRef.current = startAtEnd ? 1 : 0
+    targetProgress = startAtEnd ? 1 : 0
+    currentProgress = startAtEnd ? 1 : 0
+    renderFrame(currentProgress)
 
     window.addEventListener('wheel', onWheel, { passive: false })
     window.addEventListener('keydown', onKeyDown)
@@ -352,6 +368,7 @@ export default function HeroScrollIntro({ children }) {
     return () => {
       root.classList.remove('intro-active')
       scheduleRef.current = null
+      completeIntroRef.current = null
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('scroll', onNativeScroll)
@@ -361,6 +378,16 @@ export default function HeroScrollIntro({ children }) {
       if (rafId !== null) window.cancelAnimationFrame(rafId)
     }
   }, [disabled])
+
+  // Unlock intro and scroll smoothly when clicking "Our Story" (#story) or "Contact" (#footer)
+  useEffect(() => {
+    if (!hash) return
+    completeIntroRef.current?.()
+    const timer = window.setTimeout(() => {
+      document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' })
+    }, 80)
+    return () => window.clearTimeout(timer)
+  }, [hash])
 
   const skipIntro = () => {
     targetRef.current = 1
